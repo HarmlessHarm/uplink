@@ -1,0 +1,8 @@
+# WoW addons run on Lua 5.1
+syntax = "Lua51"
+column_width = 120
+line_endings = "Unix"
+indent_type = "Tabs"
+indent_width = 4
+quote_style = "AutoPreferDouble"
+call_parentheses = "Always"

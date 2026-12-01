@@ -1,0 +1,26 @@
+# Local backing services for the hosted part of Uplink.
+# Start the database: docker compose up -d db
+# Production uses Neon; this is for development and CI only.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: uplink
+      POSTGRES_PASSWORD: uplink
+      POSTGRES_DB: uplink
+    ports:
+      - "5433:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U uplink"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Added once the services exist:
+  # auth:    server/auth (Better Auth, Node)   -> http://localhost:3000
+  # ingest:  server/ingest (Rust, axum)        -> http://localhost:4000
+
+volumes:
+  db-data:

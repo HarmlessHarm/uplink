@@ -1,0 +1,27 @@
+# Rust
+target/
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+# Tauri
+apps/desktop/src-tauri/gen/
+# Local Lua toolchain (hererocks)
+.lua/
+# Local data and secrets
+.dev-data/
+.env
+.env.*
+!.env.example
+*.db
+*.db-wal
+*.db-shm
+# Real SavedVariables never go in the repo
+fixtures/local/
+# Python
+__pycache__/
+.venv/
+# Editors and OS
+.idea/
+.DS_Store
+Thumbs.db

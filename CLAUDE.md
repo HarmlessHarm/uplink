@@ -1,0 +1,26 @@
+# Uplink
+
+Uplink lets World of Warcraft: Forever addons talk to the outside world. A hub addon (`Uplink`) collects what addons want to send into SavedVariables; a Rust + Tauri desktop app reads it, pushes it to the addon author's server or our hosted service, pulls data back and writes it to `Inbound.lua` for the next login. Addons that plug in are called **Gizmos** and are described by declarative JSON manifests; the future marketplace is **the Workshop**. Open source; the game is Blizzard's official Classic+, not a private server.
+
+**Read [docs/architecture.md](docs/architecture.md) before changing structure, schemas, protocol or auth**, [docs/structure.md](docs/structure.md) for the repo map and [docs/development.md](docs/development.md) for tooling.
+
+## Current state
+
+- Design and scaffolding only (2026-12-01). Docs, icons, tooling config. Folders have READMEs that describe what goes in them. No app, addon or server code yet.
+- Sister project: Emporion (github.com/HarmlessHarm/emporion), same Rust/Tauri/npm conventions. Mirror it unless there is a reason not to.
+
+## Rules
+
+- **No automation that breaks Blizzard's rules.** The hub addon never buys, posts, cancels, sends mail, or acts on a timer. Data moves only at login, `/reload` and logout. Do not propose otherwise.
+- **No Gizmo code runs in the app.** Manifests are data, validated against `schema/manifest-v1.json`. A manifest can only reach hosts in its `permissions.network`, HTTPS only (except `127.0.0.1` for local dev).
+- **The app never writes `Inbound.lua` or installs addons while WoW is running**, and never touches addons it didn't install.
+- **Published schemas are immutable.** Breaking change = new versioned file. Server API changes keep `/v1` backward compatible. Server schema changes go through numbered migrations.
+- **Privacy by default:** pairwise `sub` per Gizmo, BattleTag only when the user opts in, store the minimum. Tokens: access token in memory, refresh token in the OS keychain, never in logs.
+- **Examples use the generic "AH addon"** (`ah-addon`, `api.ah-addon.example`), not real third-party addons.
+- **Avoid Blizzard-coined words** in names and copy (Mekgineer, Gadgetzan, Arclight, Gnomeregan). Gnome/goblin engineering flavour is welcome otherwise.
+- **Never commit** real SavedVariables, account folder names, character names, BattleTags or secrets. `.env` is gitignored; `.env.example` holds names only.
+- **Images and diagrams are never overwritten:** a revision is a new `-vN` file so versions can be compared.
+
+## Commands
+
+None yet. Planned root commands are in [docs/development.md](docs/development.md#root-commands-planned). Today: `pre-commit run --all-files`.
