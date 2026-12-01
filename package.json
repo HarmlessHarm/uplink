@@ -1,0 +1,16 @@
+{
+  "name": "uplink",
+  "private": true,
+  "description": "Uplink: lets World of Warcraft: Forever addons talk to the outside world.",
+  "workspaces": [
+    "apps/web"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev:web": "npm run dev --workspace apps/web",
+    "build:web": "npm run build --workspace apps/web",
+    "preview:web": "npm run preview --workspace apps/web"
+  }
+}

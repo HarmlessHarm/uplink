@@ -34,7 +34,7 @@ Linux in a Claude cloud session or CI covers everything except the game and the 
 git clone https://github.com/HarmlessHarm/uplink && cd uplink
 pre-commit install
 hererocks .lua -l5.1 -rlatest && .lua/bin/luarocks install busted && .lua/bin/luarocks install luacheck
-npm install                                        (planned)
+npm install                                        # npm workspaces; only apps/web so far
 cp .env.example .env && docker compose up -d db    # Postgres on localhost:5433
 ```
 
@@ -48,7 +48,7 @@ As in Emporion, everything starts from npm scripts in the root `package.json`, s
 |---|---|
 | `npm run dev` | Tauri dev mode: Vite hot reload + the desktop app, rebuilt on Rust changes |
 | `npm run dev:ui` | the desktop UI in a browser, against `uplink-cli` with fixtures |
-| `npm run dev:web` | the website on :5174 |
+| `npm run dev:web` | the website on :5174 (works today; also `build:web`, `preview:web`) |
 | `npm run dev:server` | Postgres (compose) + auth service + ingest API, all local |
 | `npm test` | `cargo test` + addon tests + schema tests + JS tests |
 | `npm run test:addon` | `busted addon/tests` |
