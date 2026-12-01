@@ -70,7 +70,7 @@ Note: Neon now offers a managed Better Auth ("Neon Auth") on all plans. Check wh
 ```
 WoW client                    Player's PC                              Hosted (optional)
 -----------                   -----------                              -----------------
-Small addons ──API──> Hub addon ──SavedVariables──> Uplink app   ──HTTPS──> Auth server (Better Auth)
+Small addons <──API──> Hub addon ──SavedVariables──> Uplink app   ──HTTPS──> Auth server (Better Auth)
                          ^                              │                    Ingest API (Rust/axum)
                          └──── Inbound.lua <────────────┘                    Postgres (Neon)
                                                         └──HTTPS──> Plugin author's own server

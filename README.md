@@ -17,7 +17,7 @@ Built for **World of Warcraft: Forever**, Blizzard's official Classic+.
 ```
 WoW client                      Your PC                                     Hosted (optional)
 ----------                      -------                                     -----------------
-AH addon ──Uplink:Send──> Uplink hub addon ──SavedVariables──> Uplink app ──HTTPS──> auth.uplink.harmless.tools
+AH addon <──Uplink API──> Uplink hub addon ──SavedVariables──> Uplink app ──HTTPS──> auth.uplink.harmless.tools
                               ^                                    │                  api.uplink.harmless.tools
                               └──────── Inbound.lua <──────────────┘
                                                                    └──HTTPS──> the addon author's own server
