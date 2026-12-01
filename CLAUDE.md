@@ -6,7 +6,8 @@ Uplink lets World of Warcraft: Forever addons talk to the outside world. A hub a
 
 ## Current state
 
-- Design and scaffolding only (2026-12-01). Docs, icons, tooling config. Folders have READMEs that describe what goes in them. No app, addon or server code yet.
+- Design and scaffolding (2026-12-01). Docs, icons, tooling config. Folders have READMEs that describe what goes in them. No app, addon or server code yet.
+- `apps/web`: the landing page for addon developers (React + Vite, static). Copy lives in `apps/web/src/content.js`. It says "plugins", not "Gizmos" or "the Workshop", and is aimed at addon developers only for now.
 - Sister project: Emporion (github.com/HarmlessHarm/emporion), same Rust/Tauri/npm conventions. Mirror it unless there is a reason not to.
 
 ## Rules
@@ -23,4 +24,11 @@ Uplink lets World of Warcraft: Forever addons talk to the outside world. A hub a
 
 ## Commands
 
-None yet. Planned root commands are in [docs/development.md](docs/development.md#root-commands-planned). Today: `pre-commit run --all-files`.
+```
+npm install            # npm workspaces (apps/web for now)
+npm run dev:web        # landing page on :5174
+npm run build:web      # static build in apps/web/dist
+pre-commit run --all-files
+```
+
+The other planned root commands are in [docs/development.md](docs/development.md#root-commands-planned).
