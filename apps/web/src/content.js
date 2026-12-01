@@ -2,10 +2,10 @@
 // non-technical: this page is for addon developers deciding whether
 // Uplink is worth a look, not the docs.
 
-// Placeholders until the Discord invite and public repo exist.
+// The Discord invite is a placeholder until the server exists.
 export const links = {
   discord: '#feedback',
-  github: '#feedback',
+  github: 'https://github.com/HarmlessHarm/uplink',
 };
 
 export const nav = [
