@@ -745,6 +745,7 @@ end
 
 local frame = CreateFrame("Frame")
 local events = {}
+local unknownEvents = {} -- events this client refused to register (see the end of the file)
 
 function events.ADDON_LOADED(name)
 	if name ~= ADDON then
@@ -760,7 +761,10 @@ function events.ADDON_LOADED(name)
 	end
 	local fn = (C_ChatInfo and C_ChatInfo.RegisterAddonMessagePrefix) or RegisterAddonMessagePrefix
 	local ok, res = Call(fn, PREFIX)
-	LogQuiet("loaded; prefix %s registered: %s %s", PREFIX, tostring(ok), tostring(res))
+	Log("loaded (type /ult for help); prefix %s registered: %s %s", PREFIX, tostring(ok), tostring(res))
+	if #unknownEvents > 0 then
+		Log("this client doesn't know these events: %s", table.concat(unknownEvents, ", "))
+	end
 	if ChatFrame_AddMessageEventFilter then
 		ChatFrame_AddMessageEventFilter("CHAT_MSG_CHANNEL_NOTICE", FilterNotice)
 		ChatFrame_AddMessageEventFilter("CHAT_MSG_CHANNEL_NOTICE_USER", FilterNotice)
@@ -851,9 +855,6 @@ frame:SetScript("OnEvent", function(_, event, ...)
 		Write("error in " .. event .. ": " .. tostring(err))
 	end
 end)
-for event in pairs(events) do
-	frame:RegisterEvent(event)
-end
 
 local HELP = {
 	"/ult run - the whole gossip test (about a minute). The other player only needs the addon loaded.",
@@ -902,5 +903,12 @@ SlashCmdList.UPLINKTEST = function(input)
 		for _, line in ipairs(HELP) do
 			DEFAULT_CHAT_FRAME:AddMessage(TAG .. line)
 		end
+	end
+end
+
+-- Last, so an event this client doesn't know can't stop the commands above from loading.
+for event in pairs(events) do
+	if not pcall(frame.RegisterEvent, frame, event) then
+		unknownEvents[#unknownEvents + 1] = event
 	end
 end
