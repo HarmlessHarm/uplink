@@ -11,7 +11,7 @@
 <style>@import url("https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&amp;display=swap");</style>
 <rect x="0" y="-50" width="1850" height="1090" fill="#0a2540"/>
 <text x="24" y="-8" font-size="28" font-weight="300" fill="#f2f6fb">Uplink: solution outline</text>
-<text x="1826" y="-8" font-size="13" fill="#9fb4cc" text-anchor="end">Concept for WoW Forever addon authors · v24, 2026-12-02 · example plugins: AH addon, guild bank addon</text>
+<text x="1826" y="-8" font-size="13" fill="#9fb4cc" text-anchor="end">Concept for WoW Forever addon authors · v25, 2026-12-02 · example plugins: AH addon, guild bank addon</text>
 <rect x="20.0" y="60" width="998.1034482758621" height="875" rx="16" fill="#0c2b4a" stroke="#24476b" stroke-width="1.5"/>
 <rect x="20.0" y="78" width="5" height="34" fill="#9fb4cc"/>
 <text x="40.0" y="93" font-size="17" font-weight="700" fill="#f2f6fb">Player&#x27;s PC</text>
@@ -66,7 +66,7 @@
 <path d="M1285.0,430.0 L1285.0,469.0" fill="none" stroke="#9fb4cc" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#o-mute)" marker-start="url(#o-mute)"/>
 <path d="M1285.0,556.0 L1285.0,517.0" fill="none" stroke="#9fb4cc" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#o-mute)"/>
 <path d="M1285.0,696.0 L1285.0,604.0" fill="none" stroke="#7ee0b5" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#o-auth)"/>
-<path d="M1425.0,198.0 L1490.0,198.0 L1490.0,170.0 L1555.0,170.0" fill="none" stroke="#7ee0b5" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#o-auth)" marker-start="url(#o-auth)"/>
+<path d="M1425.0,198.0 L1490.0,198.0 L1490.0,170.0 L1555.0,170.0" fill="none" stroke="#7ee0b5" stroke-width="3" stroke-linejoin="round" stroke-dasharray="1 7" stroke-linecap="round" marker-end="url(#o-auth)" marker-start="url(#o-auth)"/>
 <path d="M1425.0,210.0 L1490.0,210.0 L1490.0,252.0 L1555.0,252.0" fill="none" stroke="#7ee0b5" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#o-auth)" marker-start="url(#o-auth)"/>
 <path d="M1555.0,312.0 L1470.0,312.0 L1470.0,222.0 L1425.0,222.0" fill="none" stroke="#7ee0b5" stroke-width="3" stroke-linejoin="round" stroke-dasharray="1 7" stroke-linecap="round" marker-end="url(#o-auth)"/>
 <path d="M1425.0,406.0 L1470.0,406.0 L1470.0,512.0 L1555.0,512.0" fill="none" stroke="#ffb547" stroke-width="3" stroke-linejoin="round" stroke-dasharray="1 7" stroke-linecap="round" marker-end="url(#o-out)"/>
@@ -148,9 +148,10 @@
 <text x="1285.0" y="716.0" text-anchor="middle" font-size="13.5" font-weight="700" fill="#f2f6fb">Developer portal</text>
 <text x="1285.0" y="733.0" text-anchor="middle" font-size="12" fill="#9fb4cc">register plugin, keys, webhooks</text>
 <circle cx="1423.0" cy="698.0" r="5" fill="#c9a7ff"/>
-<rect x="1555.0" y="146.0" width="260" height="48" rx="9" fill="#103457" stroke="#9fb4cc" stroke-opacity=".55" stroke-width="1.6"/>
+<rect x="1555.0" y="146.0" width="260" height="48" rx="9" fill="#103457" stroke="#c9a7ff" stroke-opacity=".95" stroke-width="1.6" stroke-dasharray="5 4"/>
 <text x="1685.0" y="166.0" text-anchor="middle" font-size="13.5" font-weight="700" fill="#f2f6fb">Battle.net</text>
 <text x="1685.0" y="183.0" text-anchor="middle" font-size="12" fill="#9fb4cc">OAuth + Forever profile API</text>
+<circle cx="1813.0" cy="148.0" r="5" fill="#c9a7ff"/>
 <rect x="1555.0" y="228.0" width="260" height="48" rx="9" fill="#103457" stroke="#9fb4cc" stroke-opacity=".55" stroke-width="1.6"/>
 <text x="1685.0" y="248.0" text-anchor="middle" font-size="13.5" font-weight="700" fill="#f2f6fb">Discord</text>
 <text x="1685.0" y="265.0" text-anchor="middle" font-size="12" fill="#9fb4cc">OAuth</text>

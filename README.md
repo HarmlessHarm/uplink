@@ -41,7 +41,7 @@ Both diagrams are from the design phase. Click one to open it full size.
 - **The plugin directory** is the future place where players find plugins. Until then, you add a plugin from a manifest file.
 - **Two pillars:** data outbound (game → app → server) and data inbound (server → app → game).
 - **No automation in game.** The hub addon never buys, posts, cancels, mails or acts on a timer. Data only moves at login, `/reload` and logout.
-- **Sign in** with Battle.net or Discord. Addon authors verify users with standard JWTs against our JWKS, and every plugin sees a different user id.
+- **Sign in** with Discord, Battle.net later. Addon authors verify users with standard JWTs against our JWKS, and every plugin sees a different user id.
 
 ## Parts
 
