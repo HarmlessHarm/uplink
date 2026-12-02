@@ -20,7 +20,7 @@ Uplink lets World of Warcraft: Forever addons talk to the outside world. A hub a
 - **Examples use the generic "AH addon"** (`ah-addon`, `api.ah-addon.example`), not real third-party addons.
 - **Avoid Blizzard-coined words** in names and copy (Mekgineer, Gadgetzan, Arclight, Gnomeregan). Gnome/goblin engineering flavour is welcome otherwise.
 - **Never commit** real SavedVariables, account folder names, character names, BattleTags or secrets. `.env` is gitignored; `.env.example` holds names only.
-- **Images and diagrams are never overwritten:** a revision is a new `-vN` file so versions can be compared.
+- **Images and diagrams in the repo keep one stable name** (no `-vN`); git holds their history. Numbered `-vN` drafts for comparing versions live in the project files, not here.
 
 ## Commands
 

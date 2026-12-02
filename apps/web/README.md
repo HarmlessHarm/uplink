@@ -12,7 +12,7 @@ npm run preview:web  # serve the build on :5174
 ```
 
 - `src/content.js`: all copy and link targets in one place. The Discord button links to the Uplink server invite.
-- `src/components/`: one file per section. `Dish.jsx` is the v10 brand icon (`assets/icons/uplink-icon-dish-curved-brass-v10.svg`) as a reusable symbol.
+- `src/components/`: one file per section. `Dish.jsx` is the brand icon (`assets/icons/uplink-icon-dish-curved-brass.svg`) as a reusable symbol.
 - `public/favicon.svg`: a copy of that icon without its metadata. `public/CNAME` holds the custom domain.
 
 ## Deploy

@@ -1,4 +1,4 @@
-// The v10 brand icon (assets/icons/uplink-icon-dish-curved-brass-v10.svg),
+// The brand icon (assets/icons/uplink-icon-dish-curved-brass.svg),
 // defined once as an SVG symbol and stamped wherever it's needed.
 
 const FIT = 'translate(128 128) scale(1.18) translate(-137.8 -104.3)';
