@@ -9,6 +9,19 @@
 - **Spend money last.** Until outside developers are on board, everything runs on Harm's VPS, and Windows installers are unsigned.
 - **Windows only** until the public release for developers.
 
+## What each phase proves
+
+The roadmap mixes two products: **Uplink** (hub addon, app, shared backend) and the **cooldown marketplace** (a plugin built on it). Each phase says which Uplink capability it proves, and what the marketplace gets out of it. A phase is only about Uplink when the marketplace column says "nothing yet".
+
+| Phase | Proves for Uplink | Marketplace gets |
+|---|---|---|
+| 0. In-game tests | The game side of the plan holds: addon messages on a channel, `Inbound.lua` read at login | Whether listings can spread in game beyond the guild; the list of cooldowns |
+| 1. Two-way pipe | Outbound (game → app → server) and inbound (server → app → game), first for one player, then between players. Manifest v1 | Nothing yet (uses the test addon) |
+| 2. Closed test | A real plugin works on the shared backend: shared data for everyone plus per-player data, server-side logic, relaying for players without Uplink | Its first working version: offers, slots, bookings, COD delivery |
+| 3. Accounts | Discord sign-in and tokens that plugin servers can check | Listings and bookings tied to real accounts |
+| 4. Open to players | Installs and updates the hub addon and plugins for players; runs for strangers | A public beta with real players |
+| 5. Developers on board | Outside developers can use the hosted backend; pricing, signing, SDKs | Nothing new (it is the reference plugin) |
+
 ## Phase 0: In-game tests
 
 Answer the questions we are guessing at today, with a small **internal test addon** (`addon/UplinkTest`, never shipped to players). The same addon is used again in Phase 1.
@@ -16,6 +29,8 @@ Answer the questions we are guessing at today, with a small **internal test addo
 - Do hidden addon messages on a custom chat channel work in WoW Forever? (If not: guild and whisper only, with less reach.)
 - Does an `Inbound.lua` file that the app writes while the game is closed get loaded cleanly at the next login and `/reload`?
 - Which profession cooldowns exist in Forever, and how long are they?
+
+**Proves for Uplink:** the game-side assumptions (custom-channel messages, `Inbound.lua` at login). **For the marketplace:** whether listings can spread beyond the guild, and which cooldowns to support.
 
 **Done when:** all three are answered and written down in this repository.
 
@@ -27,6 +42,8 @@ The hub addon, the test addon and a first Windows app. Reading SavedVariables re
 2. **Several players:** the test server moves to the VPS. Two players each send something and it shows up in the other player's game.
 
 First version of the plugin manifest (`schema/manifest-v1.json`).
+
+**Proves for Uplink:** both pillars (outbound and inbound), the manifest, and data moving between players. **For the marketplace:** nothing yet; this phase uses the test addon only.
 
 **Done when:** two players on different PCs see each other's test messages in game, through Uplink only.
 
@@ -43,6 +60,8 @@ First version of the plugin manifest (`schema/manifest-v1.json`).
   - the addon has a setting "my listings may be shared beyond the game" (on by default, explained on first use), and relayers only upload listings that carry it.
 - **No login yet:** the backend trusts the characters the app sees in SavedVariables.
 
+**Proves for Uplink:** a real plugin on the shared backend: shared and per-player data, server-side logic (matching bookings to slots, expiring offers), and relaying data from players without Uplink. **For the marketplace:** its first working version with real deals.
+
 **Done when:** Harm (alchemy) and a leatherworker friend have made real deals through it, with the other cooldowns tested with mock deals.
 
 ## Phase 3: Accounts with Discord
@@ -51,12 +70,16 @@ First version of the plugin manifest (`schema/manifest-v1.json`).
 - The marketplace switches from trusting files to real accounts.
 - Battle.net login becomes an optional extra later.
 
+**Proves for Uplink:** sign-in and tokens that a plugin can rely on. **For the marketplace:** listings and bookings tied to real accounts.
+
 **Done when:** testers sign in once in the app, and the marketplace knows who they are without trusting their files.
 
 ## Phase 4: Open to players
 
 - Public beta of the Uplink app and the cooldown marketplace: Windows only, unsigned installers, still on the VPS.
 - The app installs and updates the hub addon and the marketplace addon for players.
+
+**Proves for Uplink:** installing the hub and plugin addons for players, and running for people we don't know. **For the marketplace:** a public beta.
 
 **Done when:** players outside our own circle use the marketplace through Uplink.
 
@@ -65,6 +88,8 @@ First version of the plugin manifest (`schema/manifest-v1.json`).
 - Open the shared backend to the first outside addon developers.
 - Decide on pricing for the hosted backend. *(To confirm: running your own server stays free and open source; what's paid is the hosted backend so developers don't have to run one.)*
 - Code signing for the installers, auto-updates, developer docs and small SDKs.
+
+**Proves for Uplink:** that it works for other developers, not only for our own plugin. **For the marketplace:** nothing new; it is the reference plugin developers can look at.
 
 **Done when:** an addon developer who isn't us has a plugin working on Uplink.
 
