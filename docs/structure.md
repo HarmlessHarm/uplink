@@ -22,7 +22,7 @@ uplink/
 │   ├── structure.md           this file
 │   ├── development.md         tooling, loops, CI
 │   ├── glossary.md            Uplink words: plugin, plugin directory, pillars, envelope
-│   └── diagrams/              session timeline and solution outline (v4 exports)
+│   └── diagrams/              session timeline and solution outline (latest exports)
 │
 ├── assets/
 │   └── icons/                 app icon, brass and arcane (v10); app icon sizes are generated from these
