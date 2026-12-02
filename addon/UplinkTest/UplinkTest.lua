@@ -553,8 +553,8 @@ local function Run()
 		-- 4. Whispers: to myself, then to everyone else seen in the channel.
 		After(9, function()
 			Log("2. channel pings that came back to me: %d of 3", Route("channel").echoes)
-			local okN, me = Call(GetUnitName, "player", true)
-			local short = okN and Plain(me) or UnitName("player")
+			local okN, first = Call(UnitName, "player")
+			local short = okN and Plain(first) or "?"
 			if not session.wireName then
 				-- No echo on the channel: guess my full name from the member list (one match only).
 				local matches = {}
@@ -629,47 +629,131 @@ local function CharKey()
 	return tostring(okN and Plain(name)) .. " / " .. tostring(okR and Plain(realm))
 end
 
-local function ScanTradeSkills()
-	local okN, count = Call(GetNumTradeSkills)
-	if not okN or type(count) ~= "number" or count == 0 then
-		return
+-- Spell and item cooldowns, on the current API (C_Spell, C_Container) or the old one.
+local function SpellCooldown(id)
+	if C_Spell and C_Spell.GetSpellCooldown then
+		local ok, info = pcall(C_Spell.GetSpellCooldown, id)
+		if ok and type(info) == "table" then
+			return info.startTime, info.duration
+		end
 	end
-	local okL, profession = Call(GetTradeSkillLine)
-	profession = okL and Plain(profession) or "?"
+	local ok, start, duration = Call(GetSpellCooldown, id)
+	if ok then
+		return start, duration
+	end
+end
+
+local function SpellName(id)
+	if C_Spell and C_Spell.GetSpellInfo then
+		local ok, info = pcall(C_Spell.GetSpellInfo, id)
+		if ok and type(info) == "table" then
+			return Plain(info.name)
+		end
+	end
+	local ok, name = Call(GetSpellInfo, id)
+	return ok and Plain(name) or nil
+end
+
+local function ItemCooldown(id)
+	local fn = (C_Container and C_Container.GetItemCooldown) or GetItemCooldown
+	local ok, start, duration = Call(fn, id)
+	if ok then
+		return start, duration
+	end
+end
+
+local function ProfessionName()
+	if C_TradeSkillUI and C_TradeSkillUI.GetBaseProfessionInfo then
+		local ok, info = pcall(C_TradeSkillUI.GetBaseProfessionInfo)
+		if ok and type(info) == "table" and Plain(info.professionName) then
+			return Plain(info.professionName)
+		end
+	end
+	local okL, name = Call(C_TradeSkillUI and C_TradeSkillUI.GetTradeSkillLine or GetTradeSkillLine)
+	if okL and type(name) == "string" then
+		return Plain(name)
+	end
+	return "?"
+end
+
+-- One recipe (spell id = recipe id) with its cooldown signals; nil when it has none.
+local function RecipeCooldown(spellID, name, remaining)
+	local okB, base = Call(GetSpellBaseCooldown, spellID)
+	base = okB and tonumber(base) or nil
+	local start, duration = SpellCooldown(spellID)
+	local isDay, charges, maxCharges
+	if C_TradeSkillUI and C_TradeSkillUI.GetRecipeCooldown then
+		local ok, r, day, c, m = pcall(C_TradeSkillUI.GetRecipeCooldown, spellID)
+		if ok then
+			remaining, isDay, charges, maxCharges = r, day, c, m
+		end
+	end
+	remaining = tonumber(remaining)
+	if
+		(remaining and remaining > 0)
+		or (base and base > 0)
+		or (tonumber(duration) and duration > 2)
+		or isDay
+		or (tonumber(maxCharges) and maxCharges > 0)
+	then
+		return {
+			name = name,
+			spellID = spellID,
+			remaining = remaining,
+			isDayCooldown = isDay,
+			charges = charges,
+			maxCharges = maxCharges,
+			baseCooldownMs = base,
+			spellCooldownStart = start,
+			spellCooldownDuration = duration,
+			seen = date("%Y-%m-%d %H:%M"),
+		}
+	end
+end
+
+local function ScanTradeSkills()
+	local profession = ProfessionName()
 	local found = db.cooldowns[CharKey()] or {}
 	db.cooldowns[CharKey()] = found
-	local withCooldown = 0
-	for i = 1, count do
-		local ok, name, kind = Call(GetTradeSkillInfo, i)
-		if ok and kind ~= "header" and kind ~= "subheader" then
-			local _, remaining = Call(GetTradeSkillCooldown, i)
-			local _, link = Call(GetTradeSkillRecipeLink, i)
-			local spellID = tonumber(type(link) == "string" and link:match("enchant:(%d+)") or nil)
-			local base, start, duration
-			if spellID then
-				local okB, b = Call(GetSpellBaseCooldown, spellID)
-				base = okB and tonumber(b) or nil
-				local okC, s, d = Call(GetSpellCooldown, spellID)
-				if okC then
-					start, duration = s, d
+	local scanned, withCooldown = 0, 0
+
+	if C_TradeSkillUI and C_TradeSkillUI.GetAllRecipeIDs then
+		local ok, ids = pcall(C_TradeSkillUI.GetAllRecipeIDs)
+		for _, id in ipairs(ok and type(ids) == "table" and ids or {}) do
+			local okI, info = pcall(C_TradeSkillUI.GetRecipeInfo, id)
+			info = okI and type(info) == "table" and info or {}
+			if info.learned ~= false then
+				scanned = scanned + 1
+				local cd = RecipeCooldown(id, Plain(info.name) or SpellName(id) or ("#" .. id))
+				if cd then
+					cd.profession = profession
+					found[cd.name] = cd
+					withCooldown = withCooldown + 1
 				end
 			end
-			remaining = tonumber(remaining)
-			if (remaining and remaining > 0) or (base and base > 0) or (duration and duration > 2) then
-				withCooldown = withCooldown + 1
-				found[Plain(name) or ("#" .. i)] = {
-					profession = profession,
-					spellID = spellID,
-					remaining = remaining,
-					baseCooldownMs = base,
-					spellCooldownStart = start,
-					spellCooldownDuration = duration,
-					seen = date("%Y-%m-%d %H:%M"),
-				}
+		end
+	else
+		local okN, count = Call(GetNumTradeSkills)
+		for i = 1, (okN and tonumber(count) or 0) do
+			local ok, name, kind = Call(GetTradeSkillInfo, i)
+			if ok and kind ~= "header" and kind ~= "subheader" then
+				scanned = scanned + 1
+				local _, remaining = Call(GetTradeSkillCooldown, i)
+				local _, link = Call(GetTradeSkillRecipeLink, i)
+				local spellID = tonumber(type(link) == "string" and link:match("enchant:(%d+)") or nil)
+				local cd = spellID and RecipeCooldown(spellID, Plain(name) or ("#" .. i), remaining)
+				if cd then
+					cd.profession = profession
+					found[cd.name] = cd
+					withCooldown = withCooldown + 1
+				end
 			end
 		end
 	end
-	LogQuiet("scanned %s: %d recipes, %d with a cooldown", profession, count, withCooldown)
+	if scanned > 0 then
+		LogQuiet("scanned %s: %d recipes, %d with a cooldown", profession, scanned, withCooldown)
+	end
+	return scanned, withCooldown, profession
 end
 
 local function Hours(seconds)
@@ -682,27 +766,27 @@ end
 local function ShowCooldowns()
 	Log("---- cooldowns (%s) ----", CharKey())
 	for _, id in ipairs(KNOWN_SPELLS) do
-		local okI, name = Call(GetSpellInfo, id)
-		local okC, start, duration = Call(GetSpellCooldown, id)
+		local name = SpellName(id)
+		local start, duration = SpellCooldown(id)
 		local okB, base = Call(GetSpellBaseCooldown, id)
 		Log(
 			"spell %d %s: cooldown %s (start %s), base %s",
 			id,
-			tostring(okI and Plain(name)),
-			okC and Hours(duration) or "?",
-			tostring(okC and start),
+			tostring(name),
+			Hours(tonumber(duration)),
+			tostring(start),
 			okB and Hours((tonumber(base) or 0) / 1000) or "?"
 		)
 	end
 	for _, id in ipairs(KNOWN_ITEMS) do
-		local okC, start, duration = Call(GetItemCooldown, id)
+		local start, duration = ItemCooldown(id)
 		local okN, count = Call(GetItemCount, id)
 		Log(
 			"item %d (Salt Shaker): have %s, cooldown %s (start %s)",
 			id,
 			tostring(okN and count),
-			okC and Hours(duration) or "?",
-			tostring(okC and start)
+			Hours(tonumber(duration)),
+			tostring(start)
 		)
 	end
 	local any = false
@@ -710,11 +794,14 @@ local function ShowCooldowns()
 		for name, cd in pairs(list) do
 			any = true
 			Log(
-				"%s | %s | %s: remaining %s, full length %s, base %s (spell %s, seen %s)",
+				"%s | %s | %s: remaining %s, day cooldown %s, charges %s/%s, full length %s, base %s (spell %s, seen %s)",
 				char,
-				cd.profession,
+				tostring(cd.profession),
 				name,
 				Hours(cd.remaining),
+				tostring(cd.isDayCooldown),
+				tostring(cd.charges),
+				tostring(cd.maxCharges),
 				Hours(cd.spellCooldownDuration),
 				Hours((cd.baseCooldownMs or 0) / 1000),
 				tostring(cd.spellID),
@@ -846,6 +933,10 @@ function events.TRADE_SKILL_SHOW()
 end
 
 function events.TRADE_SKILL_UPDATE()
+	ScanTradeSkills()
+end
+
+function events.TRADE_SKILL_LIST_UPDATE()
 	ScanTradeSkills()
 end
 

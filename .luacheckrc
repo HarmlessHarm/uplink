@@ -41,6 +41,9 @@ files["addon/UplinkTest/"] = {
 	globals = { "UplinkTestDB", "SLASH_UPLINKTEST1", "SLASH_UPLINKTEST2", "SlashCmdList" },
 	read_globals = {
 		"C_ChatInfo",
+		"C_Container",
+		"C_Spell",
+		"C_TradeSkillUI",
 		"C_Timer",
 		"ChatFrameUtil",
 		"ChatFrame_AddMessageEventFilter",

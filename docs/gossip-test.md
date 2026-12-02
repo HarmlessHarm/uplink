@@ -1,6 +1,6 @@
 # Phase 0: the gossip test
 
-*Status 2026-12-02: test addon built, not yet run in game. Results go in the tables below.*
+*Status 2026-12-02: first solo run done (one player, client 1.60.1 build 71139). Still to do: the run with a second player, which is what proves delivery between players, and the cooldown scan.*
 
 Roadmap Phase 0 asks three questions before anything is built on in-game messages:
 
@@ -61,17 +61,23 @@ Everything printed is also saved in `UplinkTestDB` (`WTF\Account\<account>\Saved
 
 | Route | Send result | Delivered | Notes |
 |---|---|---|---|
-| Addon messages on the hidden channel | | | |
-| Member list, Channels pane | | | |
-| Member list, `ListChannelByName` | | | |
-| Addon whisper, full name | | | |
-| Addon whisper, first name only | | | |
-| Guild | | | |
-| Party / raid | | | |
-| Say | | | |
-| Yell | | | |
-| General | | | expected refused |
-| Trade | | | expected refused |
+| Addon messages on the hidden channel | sent, 3 of 3 | came back to the sender 3 of 3; other players: not tested yet | no refusal notice. The early-November "accepted but not delivered" bug did not show for the sender's own copy |
+| Member list, Channels pane | `GetChannelRosterInfo` does not exist | | the pane entry is found, but its member count is empty |
+| Member list, `ListChannelByName` | works | lists the members, the channel owner marked `*`, names as "First Last" | answer kept out of chat by the addon |
+| Addon whisper, full name | sent | came back (whisper to self) | sender reads as "First Last" |
+| Addon whisper, first name only | | | not run yet (fixed in the addon after the first run) |
+| Guild | sent | came back to the sender | |
+| Party / raid | | | not in a group yet |
+| Say | refused: chat type not allowed (code 4) | | addon messages can't use SAY on Forever |
+| Yell | refused: chat type not allowed (code 4) | | addon messages can't use YELL on Forever |
+| General | the client says sent | no | server notice `NOT_ALLOWED_IN_CHANNEL` |
+| Trade | the client says sent | no | server notice `NOT_ALLOWED_IN_CHANNEL` |
+
+Other things the first run showed:
+
+- `UnitName("player")` returns the first name and the **last name** as its two values (on Classic its second value is the realm). `GetUnitName("player", true)` gives "First Last". `GetRealmName()` returned nothing.
+- The profession API is the current one (`C_TradeSkillUI`): `GetTradeSkillCooldown` doesn't exist and `TRADE_SKILL_UPDATE` isn't an event. The cooldown scan was rewritten for it after the first run.
+- Registering an event the client doesn't know raises an error and stops the addon from loading. Register events with `pcall`, and last.
 
 ### Profession cooldowns
 
