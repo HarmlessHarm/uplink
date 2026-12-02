@@ -1,0 +1,9 @@
+## Interface: 16001
+## Title: Uplink
+## Notes: Lets addons talk to the outside world through the Uplink app. Data moves only at login, /reload and logout.
+## Author: HarmlessHarm
+## Version: 0.1.0
+## SavedVariables: UplinkDB
+
+Inbound.lua
+Uplink.lua

@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://uplink.harmless.tools/schema/manifest-v1.json",
+  "title": "Uplink plugin manifest, version 1",
+  "description": "Declares what a plugin sends and receives through Uplink. Data only: no code runs in the app. See docs/architecture.md, section 5.",
+  "type": "object",
+  "required": ["id", "name", "mode", "version", "permissions"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$", "description": "Globally unique lowercase slug." },
+    "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "mode": { "enum": ["out", "in", "both"], "description": "out: game to server. in: server to game. both." },
+    "version": { "type": "string", "minLength": 1, "maxLength": 32 },
+    "author": {
+      "type": "object",
+      "required": ["name"],
+      "properties": { "name": { "type": "string" }, "url": { "type": "string", "format": "uri" } }
+    },
+    "addon": {
+      "type": "object",
+      "required": ["folder"],
+      "properties": {
+        "folder": { "type": "string", "description": "The addon's folder under Interface/AddOns." },
+        "minVersion": { "type": "string" },
+        "install": {
+          "type": "object",
+          "required": ["url", "sha256"],
+          "properties": { "url": { "type": "string", "format": "uri" }, "sha256": { "type": "string" } }
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["type"],
+            "properties": {
+              "type": { "const": "outbox" },
+              "kinds": { "type": "array", "items": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,32}$" } }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": ["type", "file", "key"],
+            "properties": {
+              "type": { "const": "savedVariables" },
+              "file": { "type": "string" },
+              "key": { "type": "string" },
+              "select": { "type": "array", "items": { "type": "string" } },
+              "since": { "type": "string" }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "push": {
+      "type": "object",
+      "required": ["url"],
+      "properties": {
+        "url": { "$ref": "#/$defs/endpoint" },
+        "method": { "const": "POST" },
+        "batch": {
+          "type": "object",
+          "properties": {
+            "maxItems": { "type": "integer", "minimum": 1, "maximum": 1000 },
+            "maxBytes": { "type": "integer", "minimum": 1024 }
+          }
+        },
+        "auth": { "enum": ["uplink-jwt", "none"], "default": "uplink-jwt" }
+      }
+    },
+    "pull": {
+      "type": "object",
+      "required": ["url"],
+      "properties": {
+        "url": { "$ref": "#/$defs/endpoint" },
+        "interval": { "enum": ["on-launch", "on-game-exit"], "default": "on-launch" },
+        "maxBytes": { "type": "integer", "minimum": 1024, "maximum": 4194304 },
+        "inbound": { "type": "object" }
+      }
+    },
+    "permissions": {
+      "type": "object",
+      "properties": {
+        "identity": { "type": "array", "items": { "enum": ["profile", "characters"] } },
+        "network": { "type": "array", "items": { "type": "string" }, "description": "Every host used in push.url and pull.url." }
+      }
+    }
+  },
+  "allOf": [
+    { "if": { "properties": { "mode": { "enum": ["out", "both"] } } }, "then": { "required": ["push"] } },
+    { "if": { "properties": { "mode": { "enum": ["in", "both"] } } }, "then": { "required": ["pull"] } }
+  ],
+  "$defs": {
+    "endpoint": {
+      "type": "string",
+      "pattern": "^(https://[^/@]+|http://(127\\.0\\.0\\.1|localhost)(:[0-9]+)?)(/.*)?$",
+      "description": "HTTPS, or plain HTTP on 127.0.0.1 for local development."
+    }
+  }
+}

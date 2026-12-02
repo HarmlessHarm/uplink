@@ -40,6 +40,8 @@ files["addon/tests/"] = {
 files["addon/UplinkTest/"] = {
 	globals = { "UplinkTestDB", "SLASH_UPLINKTEST1", "SLASH_UPLINKTEST2", "SlashCmdList" },
 	read_globals = {
+		"Uplink",
+		"UnitGUID",
 		"C_ChatInfo",
 		"C_Container",
 		"C_Spell",
@@ -90,4 +92,9 @@ files["addon/UplinkTest/"] = {
 		"date",
 		"time",
 	},
+}
+
+-- The hub addon: a few more read globals than the list above.
+files["addon/Uplink/"] = {
+	read_globals = { "DEFAULT_CHAT_FRAME", "GetTime", "GetUnitName", "debugprofilestop" },
 }

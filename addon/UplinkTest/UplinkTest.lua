@@ -516,6 +516,136 @@ local function Summary()
 	Log("Type /reload to save this log to disk, then tell Claude.")
 end
 
+--------------------------------------------------------------------------------
+-- Phase 1: the same test through Uplink (game -> app -> server -> app -> game)
+--------------------------------------------------------------------------------
+
+local PLUGIN = "uplink-test"
+local hasUplink = false
+
+local function MyGuid()
+	local ok, guid = Call(UnitGUID, "player")
+	return ok and guid or nil
+end
+
+-- Queue one message for the Uplink app; it leaves at the next /reload or logout.
+local function SendUp(kind, data)
+	if not hasUplink then
+		Log("Uplink is not installed or not loaded: nothing sent through it")
+		return
+	end
+	local id, err = Uplink:Send(PLUGIN, kind, data)
+	if id then
+		Log("queued for Uplink (%s, id %s): it leaves at your next /reload or logout", kind, id)
+	else
+		Log("Uplink refused it: %s", tostring(err))
+	end
+end
+
+local function RunSummaryData()
+	local routes = {}
+	for route, r in pairs(session.results) do
+		local pongs = 0
+		for _ in pairs(r.pongs) do
+			pongs = pongs + 1
+		end
+		routes[route] = { sends = table.concat(r.sends, "; "), echoes = r.echoes, pongs = pongs }
+	end
+	local members = 0
+	for _ in pairs(session.roster) do
+		members = members + 1
+	end
+	return { run = db.runs, routes = routes, members = members }
+end
+
+local function Ago(ts)
+	local now = (GetServerTime and GetServerTime()) or time()
+	local d = math.max(0, now - (tonumber(ts) or now))
+	if d < 3600 then
+		return ("%d min ago"):format(math.floor(d / 60))
+	elseif d < 86400 then
+		return ("%.1f h ago"):format(d / 3600)
+	end
+	return ("%.1f days ago"):format(d / 86400)
+end
+
+-- Shows what other players sent through Uplink (the app wrote it to Inbound.lua).
+local function ShowInbound(data, entry, onlyNew)
+	if not hasUplink then
+		Log("Uplink is not installed or not loaded")
+		return
+	end
+	if type(data) ~= "table" or type(data.messages) ~= "table" then
+		Log("Uplink: nothing received yet (the app writes it while the game is closed)")
+		return
+	end
+	db.seenInbound = db.seenInbound or {}
+	local me = MyGuid()
+	local shown, fresh, mine = 0, 0, 0
+	for i = #data.messages, 1, -1 do
+		local m = data.messages[i]
+		if type(m) == "table" then
+			if m.char and m.char == me then
+				mine = mine + 1
+			else
+				local isNew = not db.seenInbound[m.id]
+				db.seenInbound[m.id] = true
+				if isNew then
+					fresh = fresh + 1
+				end
+				if (isNew or not onlyNew) and shown < 15 then
+					shown = shown + 1
+					local d = type(m.data) == "table" and m.data or {}
+					if m.kind == "note" then
+						Log(
+							"%sUplink note from %s (%s): %s",
+							isNew and "NEW " or "",
+							tostring(m.name),
+							Ago(m.ts),
+							tostring(d.text)
+						)
+					elseif m.kind == "gossip" then
+						local parts = {}
+						for route, r in pairs(type(d.routes) == "table" and d.routes or {}) do
+							parts[#parts + 1] = ("%s %s/%s/%s"):format(
+								route,
+								tostring(r.sends),
+								tostring(r.echoes),
+								tostring(r.pongs)
+							)
+						end
+						table.sort(parts)
+						Log(
+							"%sUplink: %s ran gossip test %s (%s), saw %s member(s): %s",
+							isNew and "NEW " or "",
+							tostring(m.name),
+							tostring(d.run),
+							Ago(m.ts),
+							tostring(d.members),
+							table.concat(parts, " | ")
+						)
+					else
+						Log(
+							"%sUplink %s from %s (%s)",
+							isNew and "NEW " or "",
+							tostring(m.kind),
+							tostring(m.name),
+							Ago(m.ts)
+						)
+					end
+				end
+			end
+		end
+	end
+	Log(
+		"Uplink inbound: %d message(s) from others, %d new; %d of mine came back from the server (fetched %s)",
+		#data.messages - mine,
+		fresh,
+		mine,
+		entry and entry.fetchedAt and Ago(entry.fetchedAt) or "?"
+	)
+end
+
 local function Run()
 	if session.running then
 		Log("a run is already going")
@@ -609,6 +739,9 @@ local function Run()
 			-- 7. Wait for pongs, then sum up.
 			After(SEND_GAP * (#queue + 2) + 10, function()
 				Summary()
+				if hasUplink then
+					SendUp("gossip", RunSummaryData())
+				end
 				session.running = false
 			end)
 		end)
@@ -852,6 +985,15 @@ function events.ADDON_LOADED(name)
 	if #unknownEvents > 0 then
 		Log("this client doesn't know these events: %s", table.concat(unknownEvents, ", "))
 	end
+	if type(Uplink) == "table" and type(Uplink.Register) == "function" then
+		hasUplink = pcall(Uplink.Register, Uplink, PLUGIN, { schema = 1 })
+		if hasUplink then
+			Uplink:OnInbound(PLUGIN, function(data, entry)
+				ShowInbound(data, entry, true)
+			end)
+		end
+	end
+	LogQuiet("Uplink hub: %s", hasUplink and "registered" or "not available")
 	if ChatFrame_AddMessageEventFilter then
 		ChatFrame_AddMessageEventFilter("CHAT_MSG_CHANNEL_NOTICE", FilterNotice)
 		ChatFrame_AddMessageEventFilter("CHAT_MSG_CHANNEL_NOTICE_USER", FilterNotice)
@@ -954,6 +1096,8 @@ local HELP = {
 	"/ult cd - profession cooldowns (open your profession window once first)",
 	"/ult report - the last run's summary again",
 	"/ult join | leave - join or leave the hidden channel; /ult auto on|off - join it at login",
+	"/ult note <text> - send a note to the other testers through Uplink (leaves at /reload or logout)",
+	"/ult inbox - what others sent through Uplink (arrives at your next login)",
 	"/ult clear - empty the saved log",
 }
 
@@ -973,6 +1117,15 @@ SlashCmdList.UPLINKTEST = function(input)
 	elseif cmd == "cd" then
 		ScanTradeSkills()
 		ShowCooldowns()
+	elseif cmd == "note" and rest ~= "" then
+		SendUp("note", { text = rest:sub(1, 200) })
+	elseif cmd == "inbox" then
+		if hasUplink then
+			local data, entry = Uplink:GetInbound(PLUGIN)
+			ShowInbound(data, entry, false)
+		else
+			Log("Uplink is not installed or not loaded")
+		end
 	elseif cmd == "report" then
 		Summary()
 	elseif cmd == "join" then

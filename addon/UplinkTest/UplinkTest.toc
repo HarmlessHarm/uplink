@@ -3,6 +3,7 @@
 ## Notes: Internal test addon for Uplink (gossip test, later the round-trip test). Not for players.
 ## Author: HarmlessHarm
 ## Version: 0.1.0
+## OptionalDeps: Uplink
 ## SavedVariables: UplinkTestDB
 
 UplinkTest.lua

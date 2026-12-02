@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://uplink.harmless.tools/schema/inbound-v1.json",
+  "title": "Uplink inbound answer, version 1",
+  "description": "What a pull endpoint returns. data is handed to the plugin's addon at the next login (Uplink:GetInbound). Any other JSON body is taken as data itself.",
+  "type": "object",
+  "required": ["data"],
+  "properties": {
+    "etag": { "type": "string" },
+    "data": { "description": "Any JSON; converted to a Lua table with the fixed rules in docs/architecture.md, section 5.1." }
+  }
+}

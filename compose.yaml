@@ -18,9 +18,23 @@ services:
       timeout: 3s
       retries: 10
 
-  # Added once the services exist:
+  # Phase 1 test relay (file storage, no sign-in yet). Local: docker compose up -d ingest
+  # On the VPS, put it behind HTTPS (see server/ingest/README.md).
+  ingest:
+    build:
+      context: .
+      dockerfile: server/ingest/Dockerfile
+    environment:
+      UPLINK_INGEST_PLUGINS: uplink-test
+    ports:
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - ingest-data:/data
+    restart: unless-stopped
+
+  # Added once it exists:
   # auth:    server/auth (Better Auth, Node)   -> http://localhost:3000
-  # ingest:  server/ingest (Rust, axum)        -> http://localhost:4000
 
 volumes:
   db-data:
+  ingest-data:

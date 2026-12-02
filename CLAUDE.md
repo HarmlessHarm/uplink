@@ -6,7 +6,8 @@ Uplink lets World of Warcraft: Forever addons talk to the outside world. A hub a
 
 ## Current state
 
-- Design and scaffolding (2026-12-01). Docs, icons, tooling config. Folders have READMEs that describe what goes in them. No app, addon or server code yet.
+- Design and scaffolding (2026-12-01). Docs, icons, tooling config. Folders have READMEs that describe what goes in them.
+- Phase 1 first version (2026-12-02): hub addon `addon/Uplink`, the app without a window (`crates/uplink-cli`, `uplink.exe`), `uplink-core`, `uplink-protocol`, a test relay (`server/ingest`, files, no sign-in) and manifest v1 schemas. Plan and results in [docs/two-way-pipe.md](docs/two-way-pipe.md). No Tauri window, no sign-in, no Postgres yet.
 - `addon/UplinkTest`: internal test addon for Phase 0, the gossip test (2026-12-02). Plan and results in [docs/gossip-test.md](docs/gossip-test.md).
 - `apps/web`: the landing page for addon developers (React + Vite, static). Copy lives in `apps/web/src/content.js`. It is aimed at addon developers only for now.
 - Sister project: Emporion (github.com/HarmlessHarm/emporion), same Rust/Tauri/npm conventions. Mirror it unless there is a reason not to.
@@ -30,7 +31,11 @@ npm install            # npm workspaces (apps/web for now)
 npm run dev:web        # landing page on :5174
 npm run build:web      # static build in apps/web/dist
 pre-commit run --all-files
-npm run addon:deploy   # Windows: copy addon/UplinkTest into the WoW Forever AddOns folder (-Name for others)
+npm run addon:deploy   # Windows: copy addon/Uplink and addon/UplinkTest into the WoW Forever AddOns folder
+npm test               # cargo test + luacheck on the addons
+npm run dev:relay      # test relay on 127.0.0.1:8787
+npm run dev:uplink     # the app (uplink.exe run) with examples/uplink-test as its plugins folder
+npm run package:test   # tester zip in .dev-data/dist (app, manifest for the VPS relay, both addons)
 ```
 
 The other planned root commands are in [docs/development.md](docs/development.md#root-commands-planned).

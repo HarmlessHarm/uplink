@@ -1,0 +1,16 @@
+Uplink (no window yet): lets WoW Forever addons talk to the outside world.
+
+  uplink run        keep running (the default): deliver what addons queued after every
+                    /reload or logout, fetch replies, write them for the next login
+  uplink sync       do all of that once and exit
+  uplink status     what is waiting and delivered
+  uplink inbound    print the Inbound.lua it would write
+  uplink validate <manifest.json>...
+
+Options:
+  --wow <folder>      the _forever_ folder (default: UPLINK_WOW_PATH, else the standard path)
+  --plugins <folder>  plugin manifests (default: "plugins" next to uplink.exe)
+  --data <folder>     the app's own state (default: %APPDATA%\com.harmlessharm.uplink)
+
+Messages leave at /reload or logout. Replies are written while the game is closed
+and show up at your next login.
