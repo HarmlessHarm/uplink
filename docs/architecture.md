@@ -6,7 +6,7 @@
 
 | Topic | Recommendation |
 |---|---|
-| Login | **Discord first** (roadmap Phase 3), **Battle.net later as an optional extra.** Both go through our own auth server, never directly from the desktop app. |
+| Login | **Battle.net as the primary login, Discord as the second option.** Both go through our own auth server, never directly from the desktop app. |
 | Proving WoW Forever characters | **Yes, but unofficially.** `/profile/user/wow?namespace=profile-forever-{region}` with a user token (`wow.profile`) lists the account's Forever characters. Undocumented, no Blizzard statement, character endpoints are flaky. Treat it as a bonus that can break, not as the foundation. |
 | Auth server | **Better Auth (self-run, small Node service) on Postgres, hosted on Neon.** Supabase is the fallback if we don't want to run a Node process. |
 | Tokens for third parties | **Our auth server is an OAuth 2.1 / OIDC provider.** Plugins' backends verify short-lived JWTs against our JWKS (`iss`, `aud`, `exp`, `sub`). |
