@@ -15,30 +15,29 @@ The roadmap mixes two products: **Uplink** (hub addon, app, shared backend) and 
 
 | Phase | Proves for Uplink | Marketplace gets |
 |---|---|---|
-| 0. In-game tests | The game side of the plan holds: addon messages on a channel, `Inbound.lua` read at login | Whether listings can spread in game beyond the guild; the list of cooldowns |
-| 1. Two-way pipe | Outbound (game → app → server) and inbound (server → app → game), first for one player, then between players. Manifest v1 | Nothing yet (uses the test addon) |
+| 0. Gossip test | Nothing directly (it decides how far relaying in Phase 2 can reach) | Whether listings can spread in game beyond the guild; the list of cooldowns |
+| 1. Two-way pipe | Outbound (game → app → server) and inbound (server → app → game, via `Inbound.lua`), first for one player, then between players. Manifest v1 | Nothing yet (uses the test addon) |
 | 2. Closed test | A real plugin works on the shared backend: shared data for everyone plus per-player data, server-side logic, relaying for players without Uplink | Its first working version: offers, slots, bookings, COD delivery |
 | 3. Accounts | Discord sign-in and tokens that plugin servers can check | Listings and bookings tied to real accounts |
 | 4. Open to players | Installs and updates the hub addon and plugins for players; runs for strangers | A public beta with real players |
 | 5. Developers on board | Outside developers can use the hosted backend; pricing, signing, SDKs | Nothing new (it is the reference plugin) |
 
-## Phase 0: In-game tests
+## Phase 0: Gossip test
 
-Answer the questions we are guessing at today, with a small **internal test addon** (`addon/UplinkTest`, never shipped to players). The same addon is used again in Phase 1.
+Test whether players' addons can pass listings to each other in game (gossip), with a small **internal test addon** (`addon/UplinkTest`, never shipped to players). The same addon is used again in Phase 1.
 
 - Do hidden addon messages on a custom chat channel work in WoW Forever? (If not: guild and whisper only, with less reach.)
-- Does an `Inbound.lua` file that the app writes while the game is closed get loaded cleanly at the next login and `/reload`?
 - Which profession cooldowns exist in Forever, and how long are they?
 
-**Proves for Uplink:** the game-side assumptions (custom-channel messages, `Inbound.lua` at login). **For the marketplace:** whether listings can spread beyond the guild, and which cooldowns to support.
+**Proves for Uplink:** nothing directly; it tells us how far relaying for players without Uplink (Phase 2) can reach. **For the marketplace:** whether listings can spread beyond the guild, and which cooldowns to support.
 
-**Done when:** all three are answered and written down in this repository.
+**Done when:** both are answered and written down in this repository.
 
 ## Phase 1: Two-way pipe, then several players
 
 The hub addon, the test addon and a first Windows app. Reading SavedVariables reuses what Emporion already does for game → app.
 
-1. **One PC:** the test addon sends something, `/reload`, the app picks it up and sends it to a small local test server, and the answer shows up in game at the next `/reload`.
+1. **One PC:** the test addon sends something, `/reload`, the app picks it up and sends it to a small local test server, and the answer shows up in game at the next `/reload` (the app writes `Inbound.lua` while the game is closed; this step checks the game picks it up cleanly).
 2. **Several players:** the test server moves to the VPS. Two players each send something and it shows up in the other player's game.
 
 First version of the plugin manifest (`schema/manifest-v1.json`).
