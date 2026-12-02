@@ -31,11 +31,11 @@ Both diagrams are from the design phase. Click one to open it full size.
 
 **Solution outline:** every part (the game, files on disk, the app, the hosted service, third parties) and how data moves out and back in.
 
-[![Solution outline: all parts of Uplink and the two data directions](docs/diagrams/solution-outline-v14.png)](docs/diagrams/solution-outline-v14.svg)
+[![Solution outline: all parts of Uplink and the two data directions](docs/diagrams/solution-outline-v15.png)](docs/diagrams/solution-outline-v15.svg)
 
 **One play session:** what happens step by step from login to logout, including the optional outbox path.
 
-[![Session timeline: one play session step by step](docs/diagrams/uplink-session-timeline-v4.png)](docs/diagrams/uplink-session-timeline-v4.svg)
+[![Session timeline: one play session step by step](docs/diagrams/uplink-session-timeline-v5.png)](docs/diagrams/uplink-session-timeline-v5.svg)
 
 - **Plugins** are the addons that plug into Uplink. Each plugin is described by a declarative JSON manifest: which data it sends, where to, what it receives, and what it may know about you. No plugin code runs inside the app.
 - **The plugin directory** is the future place where players find plugins. Until then, you add a plugin from a manifest file.
