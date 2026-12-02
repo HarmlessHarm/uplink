@@ -6,7 +6,7 @@
 
 | Topic | Recommendation |
 |---|---|
-| Login | **Battle.net as the primary login, Discord as the second option.** Both go through our own auth server, never directly from the desktop app. |
+| Login | **Discord first** (roadmap Phase 3), **Battle.net later as an optional extra.** Both go through our own auth server, never directly from the desktop app. |
 | Proving WoW Forever characters | **Yes, but unofficially.** `/profile/user/wow?namespace=profile-forever-{region}` with a user token (`wow.profile`) lists the account's Forever characters. Undocumented, no Blizzard statement, character endpoints are flaky. Treat it as a bonus that can break, not as the foundation. |
 | Auth server | **Better Auth (self-run, small Node service) on Postgres, hosted on Neon.** Supabase is the fallback if we don't want to run a Node process. |
 | Tokens for third parties | **Our auth server is an OAuth 2.1 / OIDC provider.** Plugins' backends verify short-lived JWTs against our JWKS (`iss`, `aud`, `exp`, `sub`). |
@@ -252,7 +252,7 @@ Optional extra signal for users without Battle.net: the app can report which cha
 ## 10. Open questions
 
 0. Confirm whether `in`-only plugins are allowed (recommended, see 3.1).
-1. Confirm in a live test: Battle.net userinfo claims, whether `profile-forever-eu` returns characters for Harm's account, and whether the privacy toggle is needed.
+1. (Later, Battle.net is no longer in the first phases.) Confirm in a live test: Battle.net userinfo claims, whether `profile-forever-eu` returns characters for Harm's account, and whether the privacy toggle is needed.
 2. Neon Auth (managed Better Auth): does it support the `oauth-provider` plugin? If so, drop the Node container.
 3. ~~Names and domains~~ Decided: Uplink, hosted at `uplink.harmless.tools` with `auth.` and `api.` subdomains. Own domain maybe later.
 4. Blizzard API terms: confirm that storing a character list for identity purposes is allowed and how long cached profile data may be kept.

@@ -2,7 +2,7 @@
 
 Uplink lets World of Warcraft: Forever addons talk to the outside world. A hub addon (`Uplink`) collects what addons want to send into SavedVariables; a Rust + Tauri desktop app reads it, pushes it to the addon author's server or our hosted service, pulls data back and writes it to `Inbound.lua` for the next login. Addons that plug in are called **plugins** and are described by declarative JSON manifests; the future marketplace is the **plugin directory**. We dropped the names "Gizmos" and "the Workshop" (2026-12-01): don't bring them back in code, docs or copy. Open source; the game is Blizzard's official Classic+, not a private server.
 
-**Read [docs/architecture.md](docs/architecture.md) before changing structure, schemas, protocol or auth**, [docs/structure.md](docs/structure.md) for the repo map and [docs/development.md](docs/development.md) for tooling.
+**Read [docs/architecture.md](docs/architecture.md) before changing structure, schemas, protocol or auth**, [docs/roadmap.md](docs/roadmap.md) for the phases, [docs/structure.md](docs/structure.md) for the repo map and [docs/development.md](docs/development.md) for tooling.
 
 ## Current state
 
