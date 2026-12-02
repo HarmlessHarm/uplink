@@ -19,7 +19,7 @@ The answers decide how far relaying for players without Uplink (Phase 2) can rea
 
 ## The test addon
 
-`addon/UplinkTest` (internal, never shipped). Install with `npm run addon:deploy` (copies it into `_forever_\Interface\AddOns\UplinkTest`; restart the client the first time). Commands:
+`addon/UplinkTest` (internal, never shipped). Install with `npm run addon:deploy` (copies it into `_forever_\Interface\AddOns\UplinkTest`; `/reload` picks it up, Forever loads new addons without a restart). Commands:
 
 | Command | What it does |
 |---|---|
@@ -47,7 +47,7 @@ Everything printed is also saved in `UplinkTestDB` (`WTF\Account\<account>\Saved
 
 ## How to run it (Harm and a leatherworker friend)
 
-1. Both: install the addon and restart the client. Same faction, same realm.
+1. Both: install the addon and `/reload`. Same faction, same realm.
 2. Both: stand next to each other (for say and yell), invite each other to a group, and be in the same guild if you can.
 3. Friend: just stay online. Optionally `/ult cd` after opening Leatherworking once.
 4. Harm: `/ult run`, wait for the summary. Then the friend runs `/ult run` too, so both directions are covered.

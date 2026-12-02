@@ -43,8 +43,8 @@ try {
   $readme = @"
 Uplink test kit $version (internal, for testers)
 
-1. Close WoW.
-2. Copy the two folders in AddOns into
+1. Copy the addons in (WoW may stay open; /reload picks them up).
+2. The two folders in AddOns go into
    C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns
 3. Start uplink.exe (double-click) and leave its window open while you play.
    Windows may warn that it is unsigned: More info, Run anyway.
@@ -55,7 +55,7 @@ Uplink test kit $version (internal, for testers)
      /reload              sends what you queued (the uplink window says "sent ...")
      /ult inbox           what others sent (it arrives at your next login)
      /uplink              the hub's status
-5. To receive: log out or quit WoW, wait until the uplink window says
+5. To receive: quit WoW completely (logging out is not enough), wait until the uplink window says
    "wrote Inbound.lua", then log in again.
 
 Relay: $Api
