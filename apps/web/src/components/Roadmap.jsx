@@ -23,10 +23,10 @@ export default function Roadmap() {
             </p>
           </div>
           <div className="actions">
-            <a className="btn primary" href={links.discord}>
+            <a className="btn primary" href={links.discord} target="_blank" rel="noopener noreferrer">
               Join the Discord
             </a>
-            <a className="btn ghost" href={links.github}>
+            <a className="btn ghost" href={links.github} target="_blank" rel="noopener noreferrer">
               Follow on GitHub
             </a>
           </div>
