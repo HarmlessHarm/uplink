@@ -31,7 +31,7 @@ Both diagrams are from the design phase. Click one to open it full size.
 
 **Solution outline:** every part (the game, files on disk, the app, the hosted service, third parties) and how data moves out and back in.
 
-[![Solution outline: all parts of Uplink and the two data directions](docs/diagrams/solution-outline-v22.png)](docs/diagrams/solution-outline-v22.svg)
+[![Solution outline: all parts of Uplink and the two data directions](docs/diagrams/solution-outline-v23.png)](docs/diagrams/solution-outline-v23.svg)
 
 **One play session:** what happens step by step from login to logout, including the optional outbox path.
 
