@@ -37,11 +37,11 @@ Both diagrams are from the design phase and still use the working name "Companio
 
 [![Session timeline: one play session step by step](docs/diagrams/companion-session-timeline-v3.png)](docs/diagrams/companion-session-timeline-v3.svg)
 
-- **Gizmos** are the addons that plug into Uplink. Each Gizmo is described by a declarative JSON manifest: which data it sends, where to, what it receives, and what it may know about you. No Gizmo code runs inside the app.
-- **The Workshop** is the future marketplace for Gizmos. Until then, you add a Gizmo from a manifest file.
+- **Plugins** are the addons that plug into Uplink. Each plugin is described by a declarative JSON manifest: which data it sends, where to, what it receives, and what it may know about you. No plugin code runs inside the app.
+- **The plugin directory** is the future place where players find plugins. Until then, you add a plugin from a manifest file.
 - **Two pillars:** data outbound (game → app → server) and data inbound (server → app → game).
 - **No automation in game.** The hub addon never buys, posts, cancels, mails or acts on a timer. Data only moves at login, `/reload` and logout.
-- **Sign in** with Battle.net or Discord. Addon authors verify users with standard JWTs against our JWKS, and every Gizmo sees a different user id.
+- **Sign in** with Battle.net or Discord. Addon authors verify users with standard JWTs against our JWKS, and every plugin sees a different user id.
 
 ## Parts
 
@@ -52,7 +52,7 @@ Both diagrams are from the design phase and still use the working name "Companio
 | Manifest + envelope schemas | `schema/` | JSON Schema 2020-12 |
 | Hosted service | `server/` | Better Auth (Node) + ingest API (Rust, axum), Postgres on Neon |
 | SDKs for addon authors | `sdk/` | Rust, TypeScript, Python |
-| Website and the Workshop | `apps/web` | later |
+| Website and the plugin directory | `apps/web` | later |
 
 The full map is in [docs/structure.md](docs/structure.md).
 

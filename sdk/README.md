@@ -1,6 +1,6 @@
 # sdk/
 
-Small libraries for Gizmo authors' own servers. Each does only: envelope types, JWT verification against the Uplink JWKS (`iss`, `aud`, `exp`), and dedupe on message `id`.
+Small libraries for plugin authors' own servers. Each does only: envelope types, JWT verification against the Uplink JWKS (`iss`, `aud`, `exp`), and dedupe on message `id`.
 
 - `rust/`: crate `uplink-sdk`, built on `uplink-protocol`.
 - `typescript/`: npm package (name to be checked, e.g. `@uplink/sdk` or `uplink-sdk`).

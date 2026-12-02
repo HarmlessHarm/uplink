@@ -63,7 +63,7 @@ Dev and production never share data: dev runs use `UPLINK_DATA_DIR=.dev-data/`, 
 
 ### Hub addon (`addon/Uplink`)
 
-- Tests run outside the game with busted on Lua 5.1 and a small WoW API mock in `addon/tests/mock/` (`GetServerTime`, `UnitGUID`, `C_Timer` absent on purpose, events). Emporion used Python + lupa; busted is the standard for Lua projects and lets Gizmo authors copy the setup.
+- Tests run outside the game with busted on Lua 5.1 and a small WoW API mock in `addon/tests/mock/` (`GetServerTime`, `UnitGUID`, `C_Timer` absent on purpose, events). Emporion used Python + lupa; busted is the standard for Lua projects and lets plugin authors copy the setup.
 - `/reload` re-runs Lua files; changes to the `.toc` or a new file need a full client restart.
 - SavedVariables are written only on `/reload`, logout or a clean exit. Never edit them while the game runs.
 - `## Interface:` must match the client (`/dump select(4, GetBuildInfo())`), currently `16001`.
@@ -78,7 +78,7 @@ Dev and production never share data: dev runs use `UPLINK_DATA_DIR=.dev-data/`, 
 ### Desktop app (`apps/desktop`)
 
 - Same Tauri 2 model as Emporion: Rust side in `src-tauri`, UI in the system WebView, capabilities listed in `src-tauri/capabilities/*.json`.
-- The UI is deliberately small: Gizmo list, add from file, enable/disable with a consent screen, sign-in, sync status and errors.
+- The UI is deliberately small: plugin list, add from file, enable/disable with a consent screen, sign-in, sync status and errors.
 - Secrets: refresh token in the OS keychain (`keyring` crate), never in files or logs.
 - Updater: Tauri updater plugin with a public key compiled in; releases come from GitHub Releases (`latest.json`).
 

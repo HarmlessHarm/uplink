@@ -18,6 +18,6 @@ npm run preview:web  # serve the build on :5174
 ## Deploy
 
 `.github/workflows/pages.yml` builds this app and publishes it to GitHub Pages on every push to `main` that touches it (or by hand from the Actions tab). One-time setup: Settings > Pages > Source: GitHub Actions, custom domain `uplink.harmless.tools`, and a DNS `CNAME` record `uplink` pointing to `harmlessharm.github.io`.
-- The page is dark only, on purpose: the navy and brass workshop look is the brand.
+- The page is dark only, on purpose: the navy and brass engineering look is the brand.
 
 Design history: the landing page went through four drafts (v1 to v4) before it was built here.

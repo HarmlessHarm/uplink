@@ -1,6 +1,6 @@
 # Uplink: architecture
 
-*Draft v2, 2026-12-01 (two pillars, ingestion layers, app-managed addon installs, updater). Copied into the repo with the final names: Uplink, Gizmos (= plugins), the Workshop (= marketplace), hosting at `uplink.harmless.tools`. "Plugin" and "Gizmo" mean the same thing here. Open-source desktop companion app, a hub addon, and a small hosted service for addon builders. The game is World of Warcraft: Forever (Blizzard's official Classic+), so Blizzard's addon rules and API terms apply. The diagrams in [diagrams/](diagrams/) still use the working name "Companion".*
+*Draft v2, 2026-12-01 (two pillars, ingestion layers, app-managed addon installs, updater). Copied into the repo with the final names: Uplink, plugins, the plugin directory (= marketplace), hosting at `uplink.harmless.tools`. Open-source desktop companion app, a hub addon, and a small hosted service for addon builders. The game is World of Warcraft: Forever (Blizzard's official Classic+), so Blizzard's addon rules and API terms apply. The diagrams in [diagrams/](diagrams/) still use the working name "Companion".*
 
 ## 1. Recommendations in one screen
 
