@@ -2,9 +2,8 @@
 // non-technical: this page is for addon developers deciding whether
 // Uplink is worth a look, not the docs.
 
-// The Discord invite is a placeholder until the server exists.
 export const links = {
-  discord: '#feedback',
+  discord: 'https://discord.gg/pNGTDyM8Q',
   github: 'https://github.com/HarmlessHarm/uplink',
 };
 
