@@ -10,6 +10,8 @@ WoW addons can't reach the internet. Everything they know lives in SavedVariable
 
 Built for **World of Warcraft: Forever**, Blizzard's official Classic+.
 
+**Website: [uplink.harmless.tools](https://uplink.harmless.tools)** · **Community: [Discord](https://discord.gg/pNGTDyM8Q)**
+
 > Status: **design and scaffolding.** Nothing is built yet. This repository holds the architecture, the planned layout and the developer tooling. See [docs/architecture.md](docs/architecture.md).
 
 ## How it works
@@ -22,6 +24,18 @@ AH addon <──Uplink API──> Uplink hub addon ──SavedVariables──> U
                               └──────── Inbound.lua <──────────────┘
                                                                    └──HTTPS──> the addon author's own server
 ```
+
+### Diagrams
+
+Both diagrams are from the design phase and still use the working name "Companion" for Uplink. Click one to open it full size.
+
+**Solution outline:** every part (the game, files on disk, the app, the hosted service, third parties) and how data moves out and back in.
+
+[![Solution outline: all parts of Uplink and the two data directions](docs/diagrams/solution-outline-v3.png)](docs/diagrams/solution-outline-v3.svg)
+
+**One play session:** what happens step by step from login to logout, including the optional outbox path.
+
+[![Session timeline: one play session step by step](docs/diagrams/companion-session-timeline-v3.png)](docs/diagrams/companion-session-timeline-v3.svg)
 
 - **Gizmos** are the addons that plug into Uplink. Each Gizmo is described by a declarative JSON manifest: which data it sends, where to, what it receives, and what it may know about you. No Gizmo code runs inside the app.
 - **The Workshop** is the future marketplace for Gizmos. Until then, you add a Gizmo from a manifest file.
