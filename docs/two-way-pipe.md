@@ -26,11 +26,11 @@ Things decided while building it:
 ## Step 1: one PC
 
 1. `npm run addon:deploy` (both addons). Forever picks up new addons and `.toc` changes on `/reload`, so the game can stay open.
-3. Terminal 1: `npm run dev:relay` (relay on `http://127.0.0.1:8787`).
-4. Terminal 2: `npm run dev:uplink` (the app with the local manifest).
-5. Start WoW. Check that Uplink and Uplink Test are enabled. `/ult note hello`, then `/reload`. The app prints `uplink-test: sent 1, accepted 1`.
-6. Quit WoW. The app prints `WoW closed ...` and `wrote Inbound.lua`.
-7. Start WoW again. Uplink Test prints `1 of mine came back from the server`, and `/uplink` shows the ack pruned the outbox.
+2. Terminal 1: `npm run dev:relay` (relay on `http://127.0.0.1:8787`).
+3. Terminal 2: `npm run dev:uplink` (the app with the local manifest).
+4. In WoW, Check that Uplink and Uplink Test are enabled. `/ult note hello`, then `/reload`. The app prints `uplink-test: sent 1, accepted 1`.
+5. Quit WoW. The app prints `WoW closed ...` and `wrote Inbound.lua`.
+6. Start WoW again. Uplink Test prints `1 of mine came back from the server`, and `/uplink` shows the ack pruned the outbox.
 
 ## Step 2: two players
 
