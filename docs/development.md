@@ -28,6 +28,14 @@ Editor (optional, recommended in `.vscode/extensions.json`): rust-analyzer, Taur
 
 Linux in a Claude cloud session or CI covers everything except the game and the Windows installer.
 
+### Windows notes
+
+- In PowerShell, quote hererocks' flags: `hererocks .lua "--lua=5.1" "--luarocks=latest"`. Unquoted, `-l5.1` is split into `-l5` and `.1`.
+- If LuaRocks fails with "couldn't run install.bat", the variable `NoDefaultCurrentDirectoryInExePath` is set (Claude Code sets it). Clear it for that shell (`Remove-Item Env:NoDefaultCurrentDirectoryInExePath`) and run hererocks again.
+- The tools are `.lua\bin\busted.bat` and `.lua\bin\luacheck.bat`; `.lua\bin\activate.ps1` puts them on `PATH`. pre-commit's luacheck hook needs `luarocks` on `PATH`, so run hooks from an activated shell.
+- The StyLua hook builds StyLua with cargo the first time (the prebuilt `stylua-github` hook has no Windows download for v2.1.0).
+- If `pre-commit` isn't on `PATH` after `pip install --user pre-commit`, run it as `python -m pre_commit`.
+
 ## First-time setup
 
 ```
