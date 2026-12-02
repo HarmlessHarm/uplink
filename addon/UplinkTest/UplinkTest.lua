@@ -576,7 +576,7 @@ local function ShowInbound(data, entry, onlyNew)
 		return
 	end
 	if type(data) ~= "table" or type(data.messages) ~= "table" then
-		Log("Uplink: nothing received yet (the app writes it while the game is closed)")
+		Log("Uplink: nothing received yet (/reload once the app says it wrote Inbound.lua)")
 		return
 	end
 	db.seenInbound = db.seenInbound or {}
@@ -1097,7 +1097,7 @@ local HELP = {
 	"/ult report - the last run's summary again",
 	"/ult join | leave - join or leave the hidden channel; /ult auto on|off - join it at login",
 	"/ult note <text> - send a note to the other testers through Uplink (leaves at /reload or logout)",
-	"/ult inbox - what others sent through Uplink (arrives at your next login)",
+	"/ult inbox - what others sent through Uplink (arrives at the next /reload)",
 	"/ult clear - empty the saved log",
 }
 

@@ -17,7 +17,7 @@
     "addon:remove": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/deploy-addon.ps1 -Name Uplink -Remove && powershell -NoProfile -ExecutionPolicy Bypass -File scripts/deploy-addon.ps1 -Name UplinkTest -Remove",
     "uplink": "cargo run -q -p uplink-cli --",
     "dev:relay": "cargo run -q -p uplink-ingest",
-    "dev:uplink": "cargo run -q -p uplink-cli -- run --plugins examples/uplink-test",
+    "dev:uplink": "cargo run -q -p uplink-cli -- run --plugins examples/uplink-test --pull-every 5",
     "package:test": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package-test.ps1",
     "test": "cargo test && npm run test:addon",
     "test:addon": ".lua\\bin\\luacheck.bat addon"

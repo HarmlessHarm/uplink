@@ -1,8 +1,8 @@
 //! `uplink`: the Uplink app without a window (Phase 1).
 //!
 //!   uplink run       keep running: deliver the outbox after every /reload or logout, fetch inbound
-//!                    data at start, when the game closes and every 15 minutes while it is closed,
-//!                    and write Inbound.lua whenever the game is closed
+//!                    data at start, after every /reload or logout and every --pull-every seconds, and rewrite
+//!                    Inbound.lua when it changed (the game reads it at the next /reload or login)
 //!   uplink sync      do all of that once and exit
 //!   uplink status    what is installed, waiting and delivered
 //!   uplink inbound   print the Inbound.lua the app would write
@@ -11,6 +11,7 @@
 //! Options: --wow <flavor folder>   (default: UPLINK_WOW_PATH, else the standard _forever_ path)
 //!          --plugins <folder>      manifests (default: "plugins" next to uplink.exe, else in the data folder)
 //!          --data <folder>         state (default: UPLINK_DATA_DIR, else %APPDATA%\com.harmlessharm.uplink)
+//!          --pull-every <seconds>  how often `run` fetches inbound data (default 900)
 
 use anyhow::{bail, Result};
 use std::path::{Path, PathBuf};
@@ -20,7 +21,7 @@ use uplink_core::wow;
 
 const TICK: Duration = Duration::from_secs(2);
 const GAME_CHECK: Duration = Duration::from_secs(1);
-const PULL_EVERY: Duration = Duration::from_secs(15 * 60);
+const PULL_EVERY_DEFAULT: u64 = 15 * 60;
 
 fn stamp() -> String {
     let secs = now();
@@ -71,6 +72,7 @@ struct Opts {
     wow: Option<PathBuf>,
     plugins: Option<PathBuf>,
     data: Option<PathBuf>,
+    pull_every: Option<u64>,
     rest: Vec<String>,
 }
 
@@ -79,6 +81,7 @@ fn parse_args(args: &[String]) -> Result<Opts> {
         wow: None,
         plugins: None,
         data: None,
+        pull_every: None,
         rest: Vec::new(),
     };
     let mut i = 0;
@@ -94,6 +97,14 @@ fn parse_args(args: &[String]) -> Result<Opts> {
             "--wow" => o.wow = Some(value("--wow")?),
             "--plugins" => o.plugins = Some(value("--plugins")?),
             "--data" => o.data = Some(value("--data")?),
+            "--pull-every" => {
+                let v = value("--pull-every")?;
+                let secs: u64 = v
+                    .to_string_lossy()
+                    .parse()
+                    .map_err(|_| anyhow::anyhow!("--pull-every needs a number of seconds"))?;
+                o.pull_every = Some(secs.max(1));
+            }
             _ => o.rest.push(a.clone()),
         }
         i += 1;
@@ -161,15 +172,19 @@ fn sync_once(e: &mut Engine) -> Result<()> {
     let envelopes = e.read_outbox();
     e.push(&envelopes);
     e.pull();
-    match e.write_inbound(false) {
-        Ok(true) => {}
-        Ok(false) if wow::is_running(&e.wow) => {
-            log("WoW is running: Inbound.lua is written once it closes")
-        }
-        Ok(false) => log("Inbound.lua is up to date"),
-        Err(err) => log(&format!("could not write Inbound.lua: {err:#}")),
-    }
+    write(e);
     e.save()
+}
+
+/// Rewrites Inbound.lua if its content changed. The game reads it at the next /reload or login.
+/// The write goes to a temp file that is then renamed, so a /reload never reads half a file; if
+/// the game holds the file at that moment, the next check tries again.
+fn write(e: &mut Engine) {
+    if let Err(err) = e.write_inbound(false) {
+        log(&format!(
+            "could not write Inbound.lua (will retry): {err:#}"
+        ));
+    }
 }
 
 type Snapshot = Vec<(PathBuf, Option<(SystemTime, u64)>)>;
@@ -186,13 +201,15 @@ fn snapshot(e: &Engine) -> Snapshot {
         .collect()
 }
 
-fn run(e: &mut Engine) -> Result<()> {
-    log("running; press Ctrl+C to stop");
+fn run(e: &mut Engine, pull_every: Duration) -> Result<()> {
+    log(&format!(
+        "running; fetching replies after every /reload and every {}s; press Ctrl+C to stop",
+        pull_every.as_secs()
+    ));
     sync_once(e)?;
     let mut done = snapshot(e);
     let mut prev = done.clone();
-    let mut pids = wow::client_pids(&e.wow);
-    let mut running = !pids.is_empty();
+    let mut running = wow::is_running(&e.wow);
     log(if running {
         "WoW is running"
     } else {
@@ -202,47 +219,40 @@ fn run(e: &mut Engine) -> Result<()> {
     let mut last_pull = Instant::now();
     loop {
         std::thread::sleep(TICK);
-        // SavedVariables changed and settled (same twice in a row): deliver the outbox.
+        // SavedVariables changed and settled (same twice in a row): deliver the outbox, then fetch
+        // replies right away so the next /reload shows them.
         let snap = snapshot(e);
         if snap == prev && snap != done {
             log("SavedVariables changed");
             let envelopes = e.read_outbox();
-            let n = e.push(&envelopes);
-            if n == 0 {
+            if e.push(&envelopes) == 0 {
                 log("nothing new to send");
             }
-            done = snap.clone();
+            e.pull();
+            last_pull = Instant::now();
+            write(e);
+            done = snapshot(e);
             e.save()?;
         }
         prev = snap;
 
         if last_check.elapsed() >= GAME_CHECK {
             last_check = Instant::now();
-            let now_pids = wow::client_pids(&e.wow);
-            let now_running = !now_pids.is_empty();
-            if running && now_running && now_pids != pids {
-                log("WoW was closed and started again too quickly: Inbound.lua could not be written. Quit WoW and wait for \"wrote Inbound.lua\" before starting it.");
-            }
-            pids = now_pids;
-            if running && !now_running {
-                log("WoW closed: sending, fetching and writing Inbound.lua");
-                sync_once(e)?;
-                done = snapshot(e);
-                prev = done.clone();
-                last_pull = Instant::now();
-            } else if !running && now_running {
-                log("WoW started");
-            } else if !now_running {
-                if last_pull.elapsed() >= PULL_EVERY {
-                    e.pull();
-                    last_pull = Instant::now();
-                }
-                if let Err(err) = e.write_inbound(false) {
-                    log(&format!("could not write Inbound.lua: {err:#}"));
-                }
-                e.save()?;
+            let now_running = wow::is_running(&e.wow);
+            if running != now_running {
+                log(if now_running {
+                    "WoW started"
+                } else {
+                    "WoW closed"
+                });
             }
             running = now_running;
+            if last_pull.elapsed() >= pull_every {
+                e.pull();
+                last_pull = Instant::now();
+            }
+            write(e);
+            e.save()?;
         }
     }
 }
@@ -289,7 +299,10 @@ fn real_main(args: &[String]) -> Result<()> {
     let o = parse_args(args)?;
     let cmd = o.rest.first().map(String::as_str).unwrap_or("run");
     match cmd {
-        "run" => run(&mut engine(&o)?),
+        "run" => run(
+            &mut engine(&o)?,
+            Duration::from_secs(o.pull_every.unwrap_or(PULL_EVERY_DEFAULT)),
+        ),
         "sync" => sync_once(&mut engine(&o)?),
         "status" => status(&mut engine(&o)?),
         "inbound" => {

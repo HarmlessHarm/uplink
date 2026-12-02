@@ -144,7 +144,10 @@ switch ($state) {
 }
 
 # /MIR also removes files that no longer exist in the repo; the marker is excluded so it survives.
-& robocopy $sourceFull $Dest /MIR /XF $Marker /NJH /NJS /NDL /NP /R:2 /W:1 | Out-Null
+# Inbound.lua belongs to the Uplink app once it exists: the repo only ships an empty stub.
+$exclude = @($Marker)
+if (Test-Path -LiteralPath (Join-Path $Dest 'Inbound.lua')) { $exclude += 'Inbound.lua' }
+& robocopy $sourceFull $Dest /MIR /XF @exclude /NJH /NJS /NDL /NP /R:2 /W:1 | Out-Null
 if ($LASTEXITCODE -ge 8) { throw "robocopy failed with exit code $LASTEXITCODE" }
 $global:LASTEXITCODE = 0
 
@@ -161,9 +164,9 @@ $files = @(Get-ChildItem -LiteralPath $Dest -File | Where-Object { $_.Name -ne $
 Write-Host "Deployed $files file(s) to $Dest"
 $newToc = (Get-FileHash -LiteralPath $tocPath).Hash
 if ($oldToc -and $oldToc -ne $newToc) {
-  Write-Host "$Name.toc changed: restart the WoW client (a /reload does not re-read the TOC)."
+  Write-Host "$Name.toc changed: /reload in game (Forever re-reads .toc files on /reload)."
 } elseif (-not $oldToc) {
-  Write-Host "First install: restart the WoW client, then enable $Name in the AddOns list if needed."
+  Write-Host "First install: /reload in game, then enable $Name in the AddOns list if needed."
 } else {
   Write-Host 'Type /reload in game to load the new code.'
 }

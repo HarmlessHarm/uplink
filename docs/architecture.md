@@ -155,7 +155,7 @@ Rules:
 - `id`: lowercase slug, globally unique (enforced by the future marketplace; local installs warn on clashes).
 - `network` must list every host used in `push.url`/`pull.url`; the app refuses anything else. HTTPS only (except `127.0.0.1` for local dev).
 - `identity`: what the plugin's backend may learn. `profile` = pairwise user id + display name; `characters` = verified character list. Shown on the consent screen when enabling the plugin.
-- `pull.interval`: `on-launch` or `on-game-exit` (just before the next login, so Inbound.lua is fresh). No polling in game, and the app never runs more often than every 15 minutes per plugin.
+- `pull.interval`: `on-launch` or `on-game-exit` (just before the next login, so Inbound.lua is fresh). The app also fetches right after each `/reload` or logout (once SavedVariables are written and the outbox is delivered), so the following `/reload` shows replies. No polling in game, and otherwise the app fetches at most every 15 minutes per plugin (`--pull-every` lowers that for local testing).
 - `auth`: `uplink-jwt` (default), `none` (public data only).
 - Manifests are signed later for the marketplace; for now they're installed from a file and the app shows the full permission list.
 
@@ -178,9 +178,9 @@ On the receiving side:
 1. App watches `WTF/Account/*/SavedVariables/` (same watcher as Emporion).
 2. On change: parse `UplinkDB` and any manifest-declared keys; new envelopes go into a local SQLite queue (`outbox(id PK, plugin, payload, status, attempts, next_try_at)`). Idempotent on `id`.
 3. Push worker sends batches per plugin. The server answers with `{ "accepted": [ids], "rejected": [{ "id", "reason" }] }`. Accepted and permanently rejected ids are marked done.
-4. Before the next game launch (or immediately when the game isn't running), the app rewrites `Inbound.lua` with acks for done ids plus fresh pull data.
+4. Whenever acks or pull data change, the app rewrites `Inbound.lua` with acks for done ids plus fresh pull data, also while the game runs.
 5. Hub prunes acked entries on load. Unacked entries are re-read but deduped by `id`, so double delivery is harmless.
-6. The app never writes `Inbound.lua` while WoW is running (it would be ignored and might race with an addon update); it writes on game exit.
+6. The game re-reads addon files on `/reload` (checked in Forever, 2026-12-02), so `Inbound.lua` may be rewritten while WoW runs. The app writes a temp file and renames it, so a `/reload` never reads half a file; if the rename fails because the game holds the file, it retries a second later. Installing or updating addons still waits until the game is closed.
 
 ## 7. HTTP robustness (app side)
 

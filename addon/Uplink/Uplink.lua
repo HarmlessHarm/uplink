@@ -3,7 +3,8 @@
 --
 -- Out: Uplink:Send() appends an envelope to UplinkDB.outbox. The game writes SavedVariables at
 -- /reload and logout; the app reads them and delivers the envelopes.
--- In: the app writes Inbound.lua (UplinkInbound) while the game is closed. It is read once at load:
+-- In: the app rewrites Inbound.lua (UplinkInbound) when new data arrives. It is read at load (login
+-- or /reload):
 -- acks prune the outbox, and each plugin's data is handed over at PLAYER_LOGIN.
 --
 -- Never acts on a timer and never touches chat, mail or the auction house.
@@ -306,7 +307,7 @@ SlashCmdList.UPLINK = function()
 			)
 		)
 	else
-		Print("no inbound data yet: the app writes it while the game is closed")
+		Print("no inbound data yet: is the Uplink app running? /reload once it says it wrote Inbound.lua")
 	end
 	local any = false
 	for pluginId in pairs(hub.plugins) do
@@ -324,5 +325,5 @@ SlashCmdList.UPLINK = function()
 	if not any then
 		Print("no plugins registered")
 	end
-	Print("messages leave at /reload or logout; replies arrive at your next login")
+	Print("messages leave at /reload or logout; replies arrive at the next /reload")
 end

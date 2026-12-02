@@ -53,10 +53,11 @@ Uplink test kit $version (internal, for testers)
      /ult note hello      queue a note for the other testers
      /ult run             the gossip test; its summary also goes through Uplink
      /reload              sends what you queued (the uplink window says "sent ...")
-     /ult inbox           what others sent (it arrives at your next login)
+     /ult inbox           what others sent (it arrives at a later /reload)
      /uplink              the hub's status
-5. To receive: quit WoW completely (logging out is not enough), wait until the uplink window says
-   "wrote Inbound.lua", then log in again.
+5. To receive: when the uplink window says "wrote Inbound.lua", /reload.
+   Every /reload makes it fetch (and every 15 minutes), so to see what others sent:
+   /reload, wait for "wrote Inbound.lua", /reload again.
 
 Relay: $Api
 "@

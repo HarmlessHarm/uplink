@@ -2,7 +2,8 @@
 //!
 //! State lives in `<data dir>/state.json`: which message ids were delivered (so a message is sent
 //! once even though it stays in SavedVariables until the game reads the ack), and the last inbound
-//! data per plugin. Inbound.lua is only written while WoW is not running.
+//! data per plugin. Inbound.lua is rewritten whenever its content changes; the game reads it at
+//! the next /reload or login.
 
 use crate::convert::{json_to_lua, lua_to_json, write_string};
 use crate::lua::parse_saved_variables;
@@ -468,24 +469,26 @@ impl Engine {
 
     pub fn render_inbound(&self, at: i64) -> String {
         format!(
-            "-- Written by the Uplink app. Do not edit: it is replaced while the game is closed.\n\
+            "-- Written by the Uplink app. Do not edit: it is replaced whenever new data arrives.\n\
              UplinkInbound = {{\n\t[\"v\"] = 1,\n\t[\"generatedAt\"] = {at},\n{}}}\n",
             self.render_inbound_body()
         )
     }
 
-    /// Writes Inbound.lua when WoW is closed and the content changed (or `force`).
+    /// Writes Inbound.lua when the content changed (or `force`), via a temp file and a rename.
     /// Returns Ok(true) when written.
     pub fn write_inbound(&mut self, force: bool) -> Result<bool> {
         let body = self.render_inbound_body();
         let h = hash(&body);
-        if !force && self.state.written_hash == Some(h) {
-            return Ok(false);
-        }
-        if wow::is_running(&self.wow) {
-            return Ok(false);
-        }
         let path = wow::inbound_path(&self.wow);
+        // Skip only if we wrote this content and the file still holds it (a redeploy of the addon
+        // can put the empty stub back).
+        let on_disk = std::fs::read_to_string(&path)
+            .map(|f| f.ends_with(&format!("{body}}}\n")))
+            .unwrap_or(false);
+        if !force && self.state.written_hash == Some(h) && on_disk {
+            return Ok(false);
+        }
         let dir = path.parent().ok_or_else(|| anyhow!("bad inbound path"))?;
         if !dir.join("Uplink.toc").is_file() {
             bail!("the Uplink hub addon is not installed at {}", dir.display());
