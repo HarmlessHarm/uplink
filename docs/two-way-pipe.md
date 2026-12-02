@@ -44,5 +44,5 @@ Things decided while building it:
 | Check | Result |
 |---|---|
 | Two simulated players, one PC (local relay) | works: each saw the other's note at "login", acks pruned the outbox, ETag gives 304 when nothing changed |
-| Step 1 in game | |
+| Step 1 in game | works (2026-12-02): note sent at `/reload`, relay stored it, `Inbound.lua` written after a full quit, "1 of mine came back from the server" at login. First try failed because WoW was restarted within the app's 5 s game check; it now checks every second and warns on a too-quick restart |
 | Step 2 in game, two PCs | |
