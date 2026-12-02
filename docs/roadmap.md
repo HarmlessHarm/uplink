@@ -27,11 +27,12 @@ The roadmap mixes two products: **Uplink** (hub addon, app, shared backend) and 
 Test whether players' addons can pass listings to each other in game (gossip), with a small **internal test addon** (`addon/UplinkTest`, never shipped to players). The same addon is used again in Phase 1.
 
 - Do hidden addon messages on a custom chat channel work in WoW Forever? Reports from early November 2026 say they are accepted but never delivered; one later note says it was fixed. If they don't work: the pattern other Forever addons use, where the hidden channel only shows who is online with the addon and messages go to them by addon whisper.
+- Does that fallback work between two players (Harm and a friend): both see each other in the hidden channel's member list, and addon whispers arrive?
 - Which profession cooldowns exist in Forever, and how long are they?
 
 **Proves for Uplink:** nothing directly; it tells us how far relaying for players without Uplink (Phase 2) can reach. **For the marketplace:** whether listings can spread beyond the guild, and which cooldowns to support.
 
-**Done when:** both are answered and written down in this repository.
+**Done when:** all three are answered and written down in this repository.
 
 ## Phase 1: Two-way pipe, then several players
 
