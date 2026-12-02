@@ -19,7 +19,7 @@ use uplink_core::sync::{data_dir, load_manifest, load_manifests, now, Engine};
 use uplink_core::wow;
 
 const TICK: Duration = Duration::from_secs(2);
-const GAME_CHECK: Duration = Duration::from_secs(5);
+const GAME_CHECK: Duration = Duration::from_secs(1);
 const PULL_EVERY: Duration = Duration::from_secs(15 * 60);
 
 fn stamp() -> String {
@@ -191,7 +191,8 @@ fn run(e: &mut Engine) -> Result<()> {
     sync_once(e)?;
     let mut done = snapshot(e);
     let mut prev = done.clone();
-    let mut running = wow::is_running(&e.wow);
+    let mut pids = wow::client_pids(&e.wow);
+    let mut running = !pids.is_empty();
     log(if running {
         "WoW is running"
     } else {
@@ -217,7 +218,12 @@ fn run(e: &mut Engine) -> Result<()> {
 
         if last_check.elapsed() >= GAME_CHECK {
             last_check = Instant::now();
-            let now_running = wow::is_running(&e.wow);
+            let now_pids = wow::client_pids(&e.wow);
+            let now_running = !now_pids.is_empty();
+            if running && now_running && now_pids != pids {
+                log("WoW was closed and started again too quickly: Inbound.lua could not be written. Quit WoW and wait for \"wrote Inbound.lua\" before starting it.");
+            }
+            pids = now_pids;
             if running && !now_running {
                 log("WoW closed: sending, fetching and writing Inbound.lua");
                 sync_once(e)?;

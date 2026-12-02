@@ -48,6 +48,12 @@ const CLIENT_EXES: &[&str] = &["wow.exe", "wowclassic.exe", "wow-64.exe", "wow"]
 /// True when a WoW client from this flavor folder is running (its exe lives inside `wow`).
 /// A client whose path can't be read counts as running, so nothing is written by mistake.
 pub fn is_running(wow: &Path) -> bool {
+    !client_pids(wow).is_empty()
+}
+
+/// Process ids of game clients started from inside `wow`, sorted. A changed list while the game
+/// stays "running" means it was closed and started again between two checks.
+pub fn client_pids(wow: &Path) -> Vec<u32> {
     use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, System, UpdateKind};
     let mut sys = System::new();
     sys.refresh_processes_specifics(
@@ -56,16 +62,23 @@ pub fn is_running(wow: &Path) -> bool {
         ProcessRefreshKind::nothing().with_exe(UpdateKind::Always),
     );
     let root = normalize(wow);
-    sys.processes().values().any(|p| {
-        let name = p.name().to_string_lossy().to_ascii_lowercase();
-        if !CLIENT_EXES.contains(&name.as_str()) {
-            return false;
-        }
-        match p.exe() {
-            Some(exe) if !exe.as_os_str().is_empty() => normalize(exe).starts_with(&root),
-            _ => true,
-        }
-    })
+    let mut pids: Vec<u32> = sys
+        .processes()
+        .iter()
+        .filter(|(_, p)| {
+            let name = p.name().to_string_lossy().to_ascii_lowercase();
+            if !CLIENT_EXES.contains(&name.as_str()) {
+                return false;
+            }
+            match p.exe() {
+                Some(exe) if !exe.as_os_str().is_empty() => normalize(exe).starts_with(&root),
+                _ => true,
+            }
+        })
+        .map(|(pid, _)| pid.as_u32())
+        .collect();
+    pids.sort_unstable();
+    pids
 }
 
 fn normalize(p: &Path) -> String {
