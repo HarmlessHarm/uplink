@@ -11,6 +11,9 @@
   "scripts": {
     "dev:web": "npm run dev --workspace apps/web",
     "build:web": "npm run build --workspace apps/web",
-    "preview:web": "npm run preview --workspace apps/web"
+    "preview:web": "npm run preview --workspace apps/web",
+    "addon:deploy": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/deploy-addon.ps1",
+    "addon:link": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/deploy-addon.ps1 -Link",
+    "addon:remove": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/deploy-addon.ps1 -Remove"
   }
 }

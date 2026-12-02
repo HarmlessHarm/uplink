@@ -26,7 +26,7 @@ repos:
   - repo: https://github.com/JohnnyMorganz/StyLua
     rev: v2.1.0
     hooks:
-      - id: stylua-github
+      - id: stylua  # builds with cargo; stylua-github has no Windows asset for v2.1.0
 
   - repo: https://github.com/lunarmodules/luacheck
     rev: v1.2.0

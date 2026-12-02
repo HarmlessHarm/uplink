@@ -7,6 +7,7 @@ Uplink lets World of Warcraft: Forever addons talk to the outside world. A hub a
 ## Current state
 
 - Design and scaffolding (2026-12-01). Docs, icons, tooling config. Folders have READMEs that describe what goes in them. No app, addon or server code yet.
+- `addon/UplinkTest`: internal test addon for Phase 0, the gossip test (2026-12-02). Plan and results in [docs/gossip-test.md](docs/gossip-test.md).
 - `apps/web`: the landing page for addon developers (React + Vite, static). Copy lives in `apps/web/src/content.js`. It is aimed at addon developers only for now.
 - Sister project: Emporion (github.com/HarmlessHarm/emporion), same Rust/Tauri/npm conventions. Mirror it unless there is a reason not to.
 
@@ -29,6 +30,7 @@ npm install            # npm workspaces (apps/web for now)
 npm run dev:web        # landing page on :5174
 npm run build:web      # static build in apps/web/dist
 pre-commit run --all-files
+npm run addon:deploy   # Windows: copy addon/UplinkTest into the WoW Forever AddOns folder (-Name for others)
 ```
 
 The other planned root commands are in [docs/development.md](docs/development.md#root-commands-planned).

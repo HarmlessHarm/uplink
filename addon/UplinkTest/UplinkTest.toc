@@ -1,0 +1,8 @@
+## Interface: 16001
+## Title: Uplink Test
+## Notes: Internal test addon for Uplink (gossip test, later the round-trip test). Not for players.
+## Author: HarmlessHarm
+## Version: 0.1.0
+## SavedVariables: UplinkTestDB
+
+UplinkTest.lua
