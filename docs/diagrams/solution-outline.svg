@@ -11,7 +11,7 @@
 <style>@import url("https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&amp;display=swap");</style>
 <rect x="0" y="-50" width="1850" height="1090" fill="#0a2540"/>
 <text x="24" y="-8" font-size="28" font-weight="300" fill="#f2f6fb">Uplink: solution outline</text>
-<text x="1826" y="-8" font-size="13" fill="#9fb4cc" text-anchor="end">Concept for WoW Forever addon authors · v25, 2026-12-02 · example plugins: AH addon, guild bank addon</text>
+<text x="1826" y="-8" font-size="13" fill="#9fb4cc" text-anchor="end">Concept for WoW Forever addon authors · v26, 2026-12-03 · example plugins: AH addon, guild bank addon</text>
 <rect x="20.0" y="60" width="998.1034482758621" height="875" rx="16" fill="#0c2b4a" stroke="#24476b" stroke-width="1.5"/>
 <rect x="20.0" y="78" width="5" height="34" fill="#9fb4cc"/>
 <text x="40.0" y="93" font-size="17" font-weight="700" fill="#f2f6fb">Player&#x27;s PC</text>
@@ -54,10 +54,10 @@
 <path d="M425.0,394.0 L349.3,394.0 L349.3,270.0 L113.0,270.0 L113.0,296.0" fill="none" stroke="#9fb4cc" stroke-opacity=".8" stroke-width="2" stroke-linejoin="round"/>
 <path d="M425.0,394.0 L349.3,394.0 L349.3,270.0 L231.0,270.0 L231.0,296.0" fill="none" stroke="#9fb4cc" stroke-opacity=".8" stroke-width="2" stroke-linejoin="round"/>
 <path d="M425.0,394.0 L349.3,394.0 L349.3,432.0 L282.0,432.0" fill="none" stroke="#9fb4cc" stroke-opacity=".8" stroke-width="2" stroke-linejoin="round"/>
-<path d="M567.0,448.0 L611.3,448.0 L611.3,292.0 L691.0,292.0" fill="none" stroke="#ffb547" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#o-out)"/>
-<path d="M567.0,586.0 L640.7,586.0 L640.7,308.0 L691.0,308.0" fill="none" stroke="#ffb547" stroke-width="3" stroke-linejoin="round" stroke-dasharray="1 7" stroke-linecap="round" marker-end="url(#o-out)"/>
-<path d="M691.0,480.0 L670.0,480.0 L670.0,646.0 L567.0,646.0" fill="none" stroke="#8fd3ff" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#o-inb)"/>
-<path d="M691.0,744.0 L611.3,744.0 L611.3,662.0 L567.0,662.0" fill="none" stroke="#9fb4cc" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#o-mute)"/>
+<path d="M567.0,448.0 L605.5,448.0 L605.5,292.0 L691.0,292.0" fill="none" stroke="#ffb547" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#o-out)"/>
+<path d="M567.0,586.0 L628.9,586.0 L628.9,308.0 L691.0,308.0" fill="none" stroke="#ffb547" stroke-width="3" stroke-linejoin="round" stroke-dasharray="1 7" stroke-linecap="round" marker-end="url(#o-out)"/>
+<path d="M691.0,480.0 L652.4,480.0 L652.4,646.0 L567.0,646.0" fill="none" stroke="#8fd3ff" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#o-inb)"/>
+<path d="M691.0,744.0 L605.5,744.0 L605.5,662.0 L567.0,662.0" fill="none" stroke="#9fb4cc" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#o-mute)"/>
 <path d="M991.0,398.0 L1145.0,398.0" fill="none" stroke="#ffb547" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#o-out)"/>
 <path d="M1145.0,414.0 L1099.5,414.0 L1099.5,480.0 L991.0,480.0" fill="none" stroke="#8fd3ff" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#o-inb)"/>
 <path d="M991.0,210.0 L1145.0,210.0" fill="none" stroke="#7ee0b5" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#o-auth)" marker-start="url(#o-auth)"/>
