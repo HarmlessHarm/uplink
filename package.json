@@ -3,7 +3,8 @@
   "private": true,
   "description": "Uplink: lets World of Warcraft: Forever addons talk to the outside world.",
   "workspaces": [
-    "apps/web"
+    "apps/web",
+    "apps/desktop"
   ],
   "engines": {
     "node": ">=22"
@@ -12,6 +13,9 @@
     "dev:web": "npm run dev --workspace apps/web",
     "build:web": "npm run build --workspace apps/web",
     "preview:web": "npm run preview --workspace apps/web",
+    "dev": "npm run tauri --workspace apps/desktop -- dev -- -- --plugins ../../../examples/uplink-test --pull-every 5",
+    "build": "npm run tauri --workspace apps/desktop -- build --no-bundle",
+    "dev:ui": "npm run dev:ui --workspace apps/desktop",
     "addon:deploy": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/deploy-addon.ps1 -Name Uplink && powershell -NoProfile -ExecutionPolicy Bypass -File scripts/deploy-addon.ps1 -Name UplinkTest",
     "addon:link": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/deploy-addon.ps1 -Name Uplink -Link && powershell -NoProfile -ExecutionPolicy Bypass -File scripts/deploy-addon.ps1 -Name UplinkTest -Link",
     "addon:remove": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/deploy-addon.ps1 -Name Uplink -Remove && powershell -NoProfile -ExecutionPolicy Bypass -File scripts/deploy-addon.ps1 -Name UplinkTest -Remove",

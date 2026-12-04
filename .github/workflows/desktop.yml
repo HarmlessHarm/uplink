@@ -1,0 +1,60 @@
+# Builds the desktop app (tray icon + window) on Windows for every PR and push to main that
+# touches the app, and keeps the exe as a workflow artifact (Uplink.exe, unsigned) for testing.
+name: Desktop
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - apps/desktop/**
+      - crates/**
+      - Cargo.toml
+      - Cargo.lock
+      - package.json
+      - package-lock.json
+      - .github/workflows/desktop.yml
+  pull_request:
+    paths:
+      - apps/desktop/**
+      - crates/**
+      - Cargo.toml
+      - Cargo.lock
+      - package.json
+      - package-lock.json
+      - .github/workflows/desktop.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Rust (from rust-toolchain.toml)
+        run: rustup show
+      - uses: Swatinem/rust-cache@v2
+      - run: npm ci
+      - name: Test
+        run: cargo test -p uplink-core -p uplink-cli -p uplink-desktop
+      - name: Build (no installer)
+        run: npm run build
+      - name: Name it Uplink.exe
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          Copy-Item target\release\uplink-desktop.exe out\Uplink.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Uplink-windows
+          path: out/Uplink.exe
+          retention-days: 14
