@@ -31,7 +31,7 @@ uplink/
 ├── addon/
 │   ├── Uplink/                the hub addon, exactly as it goes into Interface/AddOns
 │   │   ├── Uplink.toc
-│   │   ├── Uplink.lua         Register / Send / GetInbound / OnInbound, outbox, ack pruning
+│   │   ├── Uplink.lua         Register / Send / GetInbound / OnInbound, outbox, ack pruning, status API
 │   │   └── Inbound.lua        written by the app; the repo ships an empty stub
 │   └── tests/                 busted specs with a mocked WoW API
 │

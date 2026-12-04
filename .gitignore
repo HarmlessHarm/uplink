@@ -10,6 +10,7 @@ apps/desktop/src-tauri/gen/
 .lua/
 # Local data and secrets
 .dev-data/
+ingest-data/
 .env
 .env.*
 !.env.example

@@ -35,3 +35,14 @@ files["addon/tests/"] = {
 	std = "+busted",
 	globals = { "_G" },
 }
+
+-- The internal test addon (dashboard), never shipped.
+files["addon/UplinkTest/"] = {
+	globals = { "UplinkTestDB", "SLASH_UPLINKTEST1", "SLASH_UPLINKTEST2", "SlashCmdList" },
+	read_globals = { "Uplink", "UnitGUID", "CreateFrame", "DEFAULT_CHAT_FRAME", "GetServerTime" },
+}
+
+-- The hub addon: a few more read globals than the list above.
+files["addon/Uplink/"] = {
+	read_globals = { "DEFAULT_CHAT_FRAME", "GetTime", "GetUnitName", "debugprofilestop" },
+}

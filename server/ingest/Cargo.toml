@@ -1,0 +1,18 @@
+[package]
+name = "uplink-ingest"
+description = "Uplink test relay (Phase 1): stores plugin messages and serves them back as inbound data. File storage, no auth yet."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "uplink-ingest"
+path = "src/main.rs"
+
+[dependencies]
+uplink-protocol.workspace = true
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+axum = "0.8"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "sync", "fs"] }

@@ -1,6 +1,6 @@
 # crates/
 
-Rust crates in one Cargo workspace (the root `Cargo.toml` arrives with the first crate).
+Rust crates in one Cargo workspace. Built so far (Phase 1): `uplink-protocol`, `uplink-core` (without SQLite: state is a JSON file for now, and the push/pull worker lives here instead of in `uplink-sync`) and `uplink-cli`.
 
 | Crate | Does | Depends on |
 |---|---|---|

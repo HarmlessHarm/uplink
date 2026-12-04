@@ -1,0 +1,44 @@
+{
+  "$schema": "https://uplink.harmless.tools/schema/manifest-v1.json",
+  "id": "uplink-test",
+  "name": "Uplink Test",
+  "mode": "both",
+  "version": "0.1.0",
+  "author": {
+    "name": "HarmlessHarm",
+    "url": "https://github.com/HarmlessHarm/uplink"
+  },
+  "addon": {
+    "folder": "UplinkTest",
+    "minVersion": "0.1.0"
+  },
+  "sources": [
+    {
+      "type": "outbox",
+      "kinds": [
+        "note",
+        "gossip"
+      ]
+    }
+  ],
+  "push": {
+    "url": "http://api.example/v1/in",
+    "method": "POST",
+    "batch": {
+      "maxItems": 200
+    },
+    "auth": "none"
+  },
+  "pull": {
+    "url": "http://127.0.0.1:8787/v1/plugins/uplink-test/inbound",
+    "interval": "on-game-exit",
+    "maxBytes": 262144
+  },
+  "permissions": {
+    "identity": [],
+    "network": [
+      "api.example",
+      "127.0.0.1"
+    ]
+  }
+}

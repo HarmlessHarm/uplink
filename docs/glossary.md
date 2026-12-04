@@ -11,7 +11,7 @@
 | **Outbox** | The list of envelopes the hub addon keeps in `UplinkDB` until the app acknowledges them. |
 | **Envelope** | One message: `id` (ULID), `plugin`, `v`, `ts`, `kind`, `char`, `data`. |
 | **Ack** | The app tells the hub, via `Inbound.lua`, which envelope ids were delivered, so the hub can drop them. |
-| **Inbound.lua** | A Lua file the app writes into the hub addon's folder while the game is closed. The game reads it at the next login. |
+| **Inbound.lua** | A Lua file the app writes into the hub addon's folder whenever new data arrives. The game reads it at the next `/reload` or login. |
 | **Passthrough** | Sending an addon's own SavedVariables as JSON, without any Lua changes. |
 | **Pairwise sub** | A user id that is different for every plugin, so plugin authors can't join their user lists. |
 | **Identity level** | `discord`, `bnet` or `bnet_chars`: how much we know about who the user is in WoW. |

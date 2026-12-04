@@ -101,14 +101,17 @@ A plugin's manifest declares `"mode": "out" | "in" | "both"`.
   - `Uplink:Register(pluginId, { schema = 1 })`
   - `Uplink:Send(pluginId, kind, payload)` → appends an envelope to the outbox.
   - `Uplink:GetInbound(pluginId)` → data the app delivered at last load.
-  - `Uplink:OnInbound(pluginId, fn)` → called once at `PLAYER_LOGIN` with the inbound data.
+  - `Uplink:OnInbound(pluginId, fn)` → `fn(data, entry, isNew)` called once at `PLAYER_LOGIN`; `isNew` is true when the data changed since the previous load (also `Uplink:IsInboundNew(pluginId)`).
+  - For status displays (UplinkTest uses them): `Uplink:Status(id)` → `queued`, `delivered`, `rejected` (+ reason) or `unknown`; `Uplink:Outbox(pluginId)`, `Uplink:Results(pluginId)` (last 100 delivered or rejected), `Uplink:Pending`, `Uplink:Dropped`; `Uplink.AppStatus()` (app version, when it last wrote `Inbound.lua`, stale after 30 min); `Uplink:PluginStatus(pluginId)` (the app's last send and fetch for this plugin, and its last error).
+  - `Uplink.API` (1) changes only when one of these breaks; plugins check it before registering.
 - Plugins that don't use the hub at all still work: the manifest can point at their own SavedVariables key instead (read-only path, no acks).
 - **Outbox envelope:**
   ```lua
   { id = "01JF...ULID", plugin = "ah-addon", v = 1, ts = 1764590000, kind = "scan", char = "Player-6944-0ABC1234", data = { ... } }
   ```
   `id` is a ULID generated in Lua (time + random), unique per message and used as the idempotency key server-side.
-- **Inbound.lua:** the app writes `Interface/AddOns/Uplink/Inbound.lua` (listed in the .toc), which sets `UplinkInbound = { acks = {...}, plugins = { ["ah-addon"] = { etag = "...", data = {...} } } }`. It is only read at load, so delivery latency is "next login or /reload", by design.
+- **Inbound.lua:** the app writes `Interface/AddOns/Uplink/Inbound.lua` (listed in the .toc), which sets `UplinkInbound = { v = 1, generatedAt = ..., app = { version = "..." }, acks = {...}, rejected = { [id] = "reason" }, plugins = { ["ah-addon"] = { fetchedAt = ..., changedAt = ..., etag = "...", data = {...}, status = { sentAt, sent, accepted, rejected, fetchedAt, sendError, fetchError, errorAt } } } }`. `rejected` lists the acked ids the server (or the app, for a kind the manifest doesn't list) refused. It is only read at load, so delivery latency is "next login or /reload", by design.
+- **Identity in envelopes:** the hub records the character GUID and name; the app removes both before sending unless the manifest asks for `characters` in `permissions.identity`.
 - **Acks and pruning:** on load, the hub drops outbox entries whose ids are in `UplinkInbound.acks`. Hard caps per plugin (default 2,000 messages or 512 KB serialized, oldest dropped first, with a counter so the app can report loss).
 - Size discipline: SavedVariables are parsed on every login, so the hub keeps them small; bulky payloads (full AH scans) should stay in the plugin's own SavedVariables and be read by the app via the manifest.
 
@@ -155,7 +158,7 @@ Rules:
 - `id`: lowercase slug, globally unique (enforced by the future marketplace; local installs warn on clashes).
 - `network` must list every host used in `push.url`/`pull.url`; the app refuses anything else. HTTPS only (except `127.0.0.1` for local dev).
 - `identity`: what the plugin's backend may learn. `profile` = pairwise user id + display name; `characters` = verified character list. Shown on the consent screen when enabling the plugin.
-- `pull.interval`: `on-launch` or `on-game-exit` (just before the next login, so Inbound.lua is fresh). No polling in game, and the app never runs more often than every 15 minutes per plugin.
+- `pull.interval`: `on-launch` or `on-game-exit` (just before the next login, so Inbound.lua is fresh). The app also fetches right after each `/reload` or logout (once SavedVariables are written and the outbox is delivered), so the following `/reload` shows replies. No polling in game, and otherwise the app fetches at most every 15 minutes per plugin (`--pull-every` lowers that for local testing).
 - `auth`: `uplink-jwt` (default), `none` (public data only).
 - Manifests are signed later for the marketplace; for now they're installed from a file and the app shows the full permission list.
 
@@ -178,9 +181,9 @@ On the receiving side:
 1. App watches `WTF/Account/*/SavedVariables/` (same watcher as Emporion).
 2. On change: parse `UplinkDB` and any manifest-declared keys; new envelopes go into a local SQLite queue (`outbox(id PK, plugin, payload, status, attempts, next_try_at)`). Idempotent on `id`.
 3. Push worker sends batches per plugin. The server answers with `{ "accepted": [ids], "rejected": [{ "id", "reason" }] }`. Accepted and permanently rejected ids are marked done.
-4. Before the next game launch (or immediately when the game isn't running), the app rewrites `Inbound.lua` with acks for done ids plus fresh pull data.
+4. Whenever acks or pull data change, the app rewrites `Inbound.lua` with acks for done ids plus fresh pull data, also while the game runs.
 5. Hub prunes acked entries on load. Unacked entries are re-read but deduped by `id`, so double delivery is harmless.
-6. The app never writes `Inbound.lua` while WoW is running (it would be ignored and might race with an addon update); it writes on game exit.
+6. The game re-reads addon files on `/reload` (checked in Forever, 2026-12-02), so `Inbound.lua` may be rewritten while WoW runs. The app writes a temp file and renames it, so a `/reload` never reads half a file; if the rename fails because the game holds the file, it retries a second later. Installing or updating addons still waits until the game is closed.
 
 ## 7. HTTP robustness (app side)
 

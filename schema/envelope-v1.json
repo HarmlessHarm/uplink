@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://uplink.harmless.tools/schema/envelope-v1.json",
+  "title": "Uplink message envelope, version 1",
+  "description": "One message a plugin queued with Uplink:Send, as the app delivers it. Pushed as { \"messages\": [envelope, ...] }.",
+  "type": "object",
+  "required": ["id", "plugin", "v", "ts", "kind"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[0-9A-Za-z-]{1,64}$", "description": "Unique per message; the idempotency key." },
+    "plugin": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$" },
+    "v": { "const": 1 },
+    "schema": { "type": "integer", "minimum": 1, "description": "The plugin's own data version." },
+    "ts": { "type": "integer", "description": "Server time (epoch seconds) when queued in game." },
+    "kind": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,32}$" },
+    "char": { "type": "string", "description": "Character GUID." },
+    "name": { "type": "string", "description": "Character name as other players see it." },
+    "data": { "description": "The plugin's payload: any JSON." }
+  }
+}
