@@ -61,17 +61,17 @@ Everything printed is also saved in `UplinkTestDB` (`WTF\Account\<account>\Saved
 
 | Route | Send result | Delivered | Notes |
 |---|---|---|---|
-| Addon messages on the hidden channel | sent, 3 of 3 | came back to the sender 3 of 3; other players: not tested yet | no refusal notice. The early-November "accepted but not delivered" bug did not show for the sender's own copy |
+| Addon messages on the hidden channel | sent, 3 of 3 | came back to the sender 3 of 3; the other player heard it and answered (2026-12-04, two players) | no refusal notice. The early-November "accepted but not delivered" bug did not show |
 | Member list, Channels pane | `GetChannelRosterInfo` does not exist | | the pane entry is found, but its member count is empty |
 | Member list, `ListChannelByName` | works | lists the members, the channel owner marked `*`, names as "First Last" | answer kept out of chat by the addon |
-| Addon whisper, full name | sent | came back (whisper to self) | sender reads as "First Last" |
-| Addon whisper, first name only | | | not run yet (fixed in the addon after the first run) |
-| Guild | sent | came back to the sender | |
+| Addon whisper, full name | sent | came back (whisper to self); the other player got it and answered (2026-12-04) | sender reads as "First Last" |
+| Addon whisper, first name only | sent | no (whisper to self, 2026-12-04) | whispers need the full "First Last" name |
+| Guild | sent | came back to the sender; the other player answered (2026-12-04) | |
 | Party / raid | | | not in a group yet |
 | Say | refused: chat type not allowed (code 4) | | addon messages can't use SAY on Forever |
 | Yell | refused: chat type not allowed (code 4) | | addon messages can't use YELL on Forever |
-| General | the client says sent | no | server notice `NOT_ALLOWED_IN_CHANNEL` |
-| Trade | the client says sent | no | server notice `NOT_ALLOWED_IN_CHANNEL` |
+| General | the client says sent | no; in the two-player run nobody answered either | server notice `NOT_ALLOWED_IN_CHANNEL` |
+| Trade | the client says sent | no | server notice `NOT_ALLOWED_IN_CHANNEL`; in the 2026-12-04 run the second player's client refused it as "invalid channel" (probably not in a city) |
 
 Other things the first run showed:
 

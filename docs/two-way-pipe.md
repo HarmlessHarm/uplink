@@ -45,4 +45,4 @@ Things decided while building it:
 |---|---|
 | Two simulated players, one PC (local relay) | works: each saw the other's note at "login", acks pruned the outbox, ETag gives 304 when nothing changed |
 | Step 1 in game | works (2026-12-02): note sent at `/reload`, relay stored it, `Inbound.lua` written after a full quit, "1 of mine came back from the server" at login. First try failed because WoW was restarted within the app's 5 s game check; it now checks every second and warns on a too-quick restart |
-| Step 2 in game, two PCs | |
+| Step 2 in game, two PCs | works (2026-12-04, Harm and Numo, relay on the VPS behind https://api.uplink.harmless.tools): each player's note and Numo's `/ult run` summary reached the relay at `/reload` and showed in the other's `/ult inbox` after `/reload`, "wrote Inbound.lua", `/reload`. A `/ult note` typed before the other side had sent shows up only after their next `/reload` |
