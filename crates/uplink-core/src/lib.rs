@@ -1,5 +1,6 @@
-//! Uplink app core, shared by the CLI and (later) the desktop window.
+//! Uplink app core, shared by the CLI and the desktop app.
 
+pub mod app;
 pub mod convert;
 pub mod lua;
 pub mod sync;

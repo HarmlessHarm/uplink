@@ -1,4 +1,5 @@
-Uplink (no window yet): lets WoW Forever addons talk to the outside world.
+Uplink, console version: lets WoW Forever addons talk to the outside world.
+(Uplink.exe, the desktop app, does the same with a tray icon and a window.)
 
   uplink run        keep running (the default): deliver what addons queued after every
                     /reload or logout, fetch replies, write them for the next /reload

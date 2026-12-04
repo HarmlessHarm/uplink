@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/uplink-protocol", "crates/uplink-core", "crates/uplink-cli", "server/ingest"]
+members = ["crates/uplink-protocol", "crates/uplink-core", "crates/uplink-cli", "apps/desktop/src-tauri", "server/ingest"]
 
 [workspace.package]
 version = "0.1.0"

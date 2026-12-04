@@ -46,8 +46,8 @@ As in Emporion, everything starts from npm scripts in the root `package.json`, s
 
 | Command | Does |
 |---|---|
-| `npm run dev` | Tauri dev mode: Vite hot reload + the desktop app, rebuilt on Rust changes |
-| `npm run dev:ui` | the desktop UI in a browser, against `uplink-cli` with fixtures |
+| `npm run dev` | Tauri dev mode: Vite hot reload + the desktop app, rebuilt on Rust changes (works; uses `examples/uplink-test` and fetches every 5 s) |
+| `npm run dev:ui` | the desktop UI in a browser with sample data (works; layout only) |
 | `npm run dev:web` | the website on :5174 (works today; also `build:web`, `preview:web`) |
 | `npm run dev:server` | Postgres (compose) + auth service + ingest API, all local |
 | `npm test` | `cargo test` + addon tests + schema tests + JS tests |
@@ -55,7 +55,7 @@ As in Emporion, everything starts from npm scripts in the root `package.json`, s
 | `npm run lint` | clippy, luacheck, stylua --check, eslint, prettier --check |
 | `npm run schema:check` | validate `schema/examples/*` against `schema/*.json` |
 | `npm run addon:link` | junction `addon/Uplink` into your WoW AddOns folder (Windows) |
-| `npm run build` | production Tauri build (installers in `target/release/bundle`) |
+| `npm run build` | the desktop app without an installer, `target/release/uplink-desktop(.exe)` (works; installers come with the release workflow) |
 
 Dev and production never share data: dev runs use `UPLINK_DATA_DIR=.dev-data/`, the installed app uses `%APPDATA%\com.harmlessharm.uplink\`.
 
@@ -78,7 +78,9 @@ Dev and production never share data: dev runs use `UPLINK_DATA_DIR=.dev-data/`, 
 ### Desktop app (`apps/desktop`)
 
 - Same Tauri 2 model as Emporion: Rust side in `src-tauri`, UI in the system WebView, capabilities listed in `src-tauri/capabilities/*.json`.
-- The UI is deliberately small: plugin list, add from file, enable/disable with a consent screen, sign-in, sync status and errors.
+- The UI is deliberately small. Today: a tray icon (status lines, Open Uplink, Sync now, Quit; a red dot when something is wrong) and a window with the status, the plugins and the log. Closing the window hides it; quit from the tray. Later: add from file, enable/disable with a consent screen, sign-in.
+- The run loop is `uplink_core::app`, shared with `uplink run`; the desktop app runs it on a thread and reads its `Status`.
+- CI (`.github/workflows/desktop.yml`) builds it on Windows for every PR that touches the app and keeps `Uplink.exe` as a workflow artifact for 14 days.
 - Secrets: refresh token in the OS keychain (`keyring` crate), never in files or logs.
 - Updater: Tauri updater plugin with a public key compiled in; releases come from GitHub Releases (`latest.json`).
 

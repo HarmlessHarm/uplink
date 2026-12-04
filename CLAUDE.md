@@ -7,7 +7,8 @@ Uplink lets World of Warcraft: Forever addons talk to the outside world. A hub a
 ## Current state
 
 - Design and scaffolding (2026-12-01). Docs, icons, tooling config. Folders have READMEs that describe what goes in them.
-- Phase 1 first version (2026-12-02): hub addon `addon/Uplink`, the app without a window (`crates/uplink-cli`, `uplink.exe`), `uplink-core`, `uplink-protocol`, a test relay (`server/ingest`, files, no sign-in) and manifest v1 schemas. Plan and results in [docs/two-way-pipe.md](docs/two-way-pipe.md). No Tauri window, no sign-in, no Postgres yet.
+- Phase 1 first version (2026-12-02): hub addon `addon/Uplink`, the app without a window (`crates/uplink-cli`, `uplink.exe`), `uplink-core`, `uplink-protocol`, a test relay (`server/ingest`, files, no sign-in) and manifest v1 schemas. Plan and results in [docs/two-way-pipe.md](docs/two-way-pipe.md). No sign-in, no Postgres yet.
+- Desktop app (2026-12-04): `apps/desktop`, Tauri 2. The same run loop as `uplink run` (`uplink_core::app`), with a tray icon (status, Open Uplink, Sync now, Quit) and a small React window (status, plugins, log). Closing the window keeps it in the tray. Takes the same options as `uplink run`, plus `--hidden`. The exe is `uplink-desktop.exe`, shipped as `Uplink.exe` (it can't sit next to the console `uplink.exe` on Windows). Log also in `uplink.log` in the data folder.
 - `addon/UplinkTest`: internal test addon and dashboard for Uplink (`/ult`), see [docs/uplink-test.md](docs/uplink-test.md). Phase 0's gossip test (results in [docs/gossip-test.md](docs/gossip-test.md)) is on branch `claude/gossip-test`; in-game gossip belongs to the plugin (Cooldown Bazaar, on AceComm), not the hub (decided 2026-12-04).
 - `apps/web`: the landing page for addon developers (React + Vite, static). Copy lives in `apps/web/src/content.js`. It is aimed at addon developers only for now.
 - Sister project: Emporion (github.com/HarmlessHarm/emporion), same Rust/Tauri/npm conventions. Mirror it unless there is a reason not to.
@@ -27,7 +28,7 @@ Uplink lets World of Warcraft: Forever addons talk to the outside world. A hub a
 ## Commands
 
 ```
-npm install            # npm workspaces (apps/web for now)
+npm install            # npm workspaces (apps/web, apps/desktop)
 npm run dev:web        # landing page on :5174
 npm run build:web      # static build in apps/web/dist
 pre-commit run --all-files
@@ -35,7 +36,10 @@ npm run addon:deploy   # Windows: copy addon/Uplink and addon/UplinkTest into th
 npm test               # cargo test + luacheck on the addons
 npm run test:sim       # two simulated players: real addons (Lua 5.1 via lupa), app and relay
 npm run dev:relay      # test relay on 127.0.0.1:8787
-npm run dev:uplink     # the app (uplink.exe run) with examples/uplink-test as its plugins folder, fetching every 5 s
+npm run dev            # the desktop app (tray + window) in Tauri dev mode, examples/uplink-test, fetching every 5 s
+npm run build          # the desktop app without an installer: target/release/uplink-desktop(.exe)
+npm run dev:ui         # the desktop window in a browser with sample data (layout work only)
+npm run dev:uplink     # the console app (uplink.exe run) with examples/uplink-test as its plugins folder, fetching every 5 s
 npm run package:test   # tester zip in .dev-data/dist (app, manifest for the VPS relay, both addons)
 ```
 

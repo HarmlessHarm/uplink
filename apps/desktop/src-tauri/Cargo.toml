@@ -1,0 +1,25 @@
+[package]
+name = "uplink-desktop"
+description = "Uplink desktop app (Tauri 2): the sync loop with a tray icon and a small status window"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "uplink_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[[bin]]
+name = "uplink-desktop"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+uplink-core.workspace = true
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri-plugin-single-instance = "2"
