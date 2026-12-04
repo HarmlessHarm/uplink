@@ -61,6 +61,7 @@ The full map is in [docs/structure.md](docs/structure.md).
 - [docs/development.md](docs/development.md): tools to install, how to run each part, CI.
 - [CONTRIBUTING.md](CONTRIBUTING.md): branches, commits, reviews.
 - [docs/architecture.md](docs/architecture.md): the design and the decisions behind it.
+- [docs/roadmap.md](docs/roadmap.md): the phases, from in-game tests to developers on board.
 
 ## License
 

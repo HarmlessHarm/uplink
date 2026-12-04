@@ -19,6 +19,7 @@ uplink/
 │
 ├── docs/
 │   ├── architecture.md        the design (draft v2) with the decisions
+│   ├── roadmap.md             the phases and when each is done
 │   ├── structure.md           this file
 │   ├── development.md         tooling, loops, CI
 │   ├── glossary.md            Uplink words: plugin, plugin directory, pillars, envelope

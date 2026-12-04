@@ -252,7 +252,7 @@ Optional extra signal for users without Battle.net: the app can report which cha
 ## 10. Open questions
 
 0. Confirm whether `in`-only plugins are allowed (recommended, see 3.1).
-1. Confirm in a live test: Battle.net userinfo claims, whether `profile-forever-eu` returns characters for Harm's account, and whether the privacy toggle is needed.
+1. (Later, Battle.net is no longer in the first phases.) Confirm in a live test: Battle.net userinfo claims, whether `profile-forever-eu` returns characters for Harm's account, and whether the privacy toggle is needed.
 2. Neon Auth (managed Better Auth): does it support the `oauth-provider` plugin? If so, drop the Node container.
 3. ~~Names and domains~~ Decided: Uplink, hosted at `uplink.harmless.tools` with `auth.` and `api.` subdomains. Own domain maybe later.
 4. Blizzard API terms: confirm that storing a character list for identity purposes is allowed and how long cached profile data may be kept.
