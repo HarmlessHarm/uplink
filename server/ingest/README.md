@@ -5,7 +5,8 @@
 | Route | Does |
 |---|---|
 | `POST /v1/plugins/{id}/messages` | Body `{ "messages": [envelope, ...] }`. Answers `{ "accepted": [ids], "rejected": [{ "id", "reason" }] }`. Duplicate ids are accepted and stored once. |
-| `GET /v1/plugins/{id}/inbound` | `{ "etag", "data": { "messages": [...] } }`: the plugin's last 200 messages from the past 7 days, from everyone. Supports `If-None-Match` (304). |
+| `GET /v1/plugins/{id}/inbound` | `{ "etag", "data": { "messages": [...], "server": {...} } }`: the plugin's last 200 messages from the past 7 days, from everyone, plus the status below. Supports `If-None-Match` (304). |
+| `GET /v1/plugins/{id}/status` | What the relay holds for the plugin: `stored`, `served`, `senders`, `kinds` (count per kind), `oldestAt`, `newestAt`, `newestId`, and its limits. UplinkTest shows it as `/ult server`. |
 | `GET /health` | `ok` |
 
 Limits: 500 messages per request, 16 KB of data per message, 2,000 messages kept per plugin.

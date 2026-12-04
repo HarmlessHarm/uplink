@@ -13,9 +13,9 @@ Goal (roadmap): the test addon sends something, the app delivers it to a server,
 | Core | `crates/uplink-core` | SavedVariables parser (from Emporion), Lua and JSON conversion, manifests, sync engine, "is WoW running" (only a client inside the chosen `_forever_` folder counts) |
 | Wire types | `crates/uplink-protocol`, `schema/*-v1.json` | envelope, push answer, inbound answer, plugin manifest v1 |
 | Test relay | `server/ingest` | stores messages per plugin, serves the last 200 back to everyone; files, no sign-in; Docker image for the VPS |
-| Test plugin | `addon/UplinkTest` + `examples/uplink-test/manifest.json` | `/ult note <text>`, `/ult inbox`; `/ult run` also sends its gossip summary through Uplink |
+| Test plugin | `addon/UplinkTest` + `examples/uplink-test/manifest.json` | the dashboard: `/ult send <text>`, `/ult trip`, `/ult outbox`, `sent`, `server`, `inbox` ([uplink-test.md](uplink-test.md)). Until 2026-12-04 this was `/ult note` and the gossip test |
 
-How a message travels: `/ult note hi` → `UplinkDB.outbox` → `/reload` writes SavedVariables → the app sends it to the relay, remembers it was delivered, fetches everyone's messages and writes `Inbound.lua` with them plus the ack → at the next `/reload` the hub drops the acked message from the outbox and UplinkTest prints the others' notes.
+How a message travels: `/ult send hi` → `UplinkDB.outbox` → `/reload` writes SavedVariables → the app sends it to the relay, remembers it was delivered, fetches everyone's messages and writes `Inbound.lua` with them plus the ack → at the next `/reload` the hub drops the acked message from the outbox and UplinkTest prints the others' notes.
 
 Things decided while building it:
 
@@ -29,14 +29,14 @@ Things decided while building it:
 1. `npm run addon:deploy` (both addons). Forever picks up new addons and `.toc` changes on `/reload`, so the game can stay open.
 2. Terminal 1: `npm run dev:relay` (relay on `http://127.0.0.1:8787`).
 3. Terminal 2: `npm run dev:uplink` (the app with the local manifest).
-4. In WoW, check that Uplink and Uplink Test are enabled. `/ult note hello`, then `/reload`. The app prints `uplink-test: sent 1, accepted 1`.
-5. Wait for the app's `wrote Inbound.lua` (a few seconds), then `/reload` again. Uplink Test prints `1 of mine came back from the server`, and `/uplink` shows the ack pruned the outbox.
+4. In WoW, check that Uplink and Uplink Test are enabled. `/ult send hello`, then `/reload`. The app prints `uplink-test: sent 1, accepted 1`.
+5. Wait for the app's `wrote Inbound.lua` (a few seconds), then `/reload` again. `/ult sent` shows it delivered and `/ult server` shows it on the server (before 2026-12-04: "1 of mine came back from the server"), and `/uplink` shows the ack pruned the outbox.
 
 ## Step 2: two players
 
 1. Start the relay on the VPS behind HTTPS ([server/ingest/README.md](../server/ingest/README.md)).
 2. `npm run package:test` builds `.dev-data\dist\Uplink-test-0.1.0.zip` (the app, the plugin manifest for `https://api.uplink.harmless.tools`, both addons and a README). Both players install it and keep `uplink.exe` open while playing.
-3. Each player: `/ult note ...` and `/ult run` (the gossip test, together in a group), then `/reload`.
+3. Each player: `/ult send ...`, then `/reload`.
 4. After the other player has sent, `/reload`, wait for `wrote Inbound.lua`, and `/reload` once more (every `/reload` makes the app fetch; the next one shows the result). Each should see the other's note and gossip summary.
 
 ## Results

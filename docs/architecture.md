@@ -101,14 +101,17 @@ A plugin's manifest declares `"mode": "out" | "in" | "both"`.
   - `Uplink:Register(pluginId, { schema = 1 })`
   - `Uplink:Send(pluginId, kind, payload)` → appends an envelope to the outbox.
   - `Uplink:GetInbound(pluginId)` → data the app delivered at last load.
-  - `Uplink:OnInbound(pluginId, fn)` → called once at `PLAYER_LOGIN` with the inbound data.
+  - `Uplink:OnInbound(pluginId, fn)` → `fn(data, entry, isNew)` called once at `PLAYER_LOGIN`; `isNew` is true when the data changed since the previous load (also `Uplink:IsInboundNew(pluginId)`).
+  - For status displays (UplinkTest uses them): `Uplink:Status(id)` → `queued`, `delivered`, `rejected` (+ reason) or `unknown`; `Uplink:Outbox(pluginId)`, `Uplink:Results(pluginId)` (last 100 delivered or rejected), `Uplink:Pending`, `Uplink:Dropped`; `Uplink.AppStatus()` (app version, when it last wrote `Inbound.lua`, stale after 30 min); `Uplink:PluginStatus(pluginId)` (the app's last send and fetch for this plugin, and its last error).
+  - `Uplink.API` (1) changes only when one of these breaks; plugins check it before registering.
 - Plugins that don't use the hub at all still work: the manifest can point at their own SavedVariables key instead (read-only path, no acks).
 - **Outbox envelope:**
   ```lua
   { id = "01JF...ULID", plugin = "ah-addon", v = 1, ts = 1764590000, kind = "scan", char = "Player-6944-0ABC1234", data = { ... } }
   ```
   `id` is a ULID generated in Lua (time + random), unique per message and used as the idempotency key server-side.
-- **Inbound.lua:** the app writes `Interface/AddOns/Uplink/Inbound.lua` (listed in the .toc), which sets `UplinkInbound = { acks = {...}, plugins = { ["ah-addon"] = { etag = "...", data = {...} } } }`. It is only read at load, so delivery latency is "next login or /reload", by design.
+- **Inbound.lua:** the app writes `Interface/AddOns/Uplink/Inbound.lua` (listed in the .toc), which sets `UplinkInbound = { v = 1, generatedAt = ..., app = { version = "..." }, acks = {...}, rejected = { [id] = "reason" }, plugins = { ["ah-addon"] = { fetchedAt = ..., changedAt = ..., etag = "...", data = {...}, status = { sentAt, sent, accepted, rejected, fetchedAt, sendError, fetchError, errorAt } } } }`. `rejected` lists the acked ids the server (or the app, for a kind the manifest doesn't list) refused. It is only read at load, so delivery latency is "next login or /reload", by design.
+- **Identity in envelopes:** the hub records the character GUID and name; the app removes both before sending unless the manifest asks for `characters` in `permissions.identity`.
 - **Acks and pruning:** on load, the hub drops outbox entries whose ids are in `UplinkInbound.acks`. Hard caps per plugin (default 2,000 messages or 512 KB serialized, oldest dropped first, with a counter so the app can report loss).
 - Size discipline: SavedVariables are parsed on every login, so the hub keeps them small; bulky payloads (full AH scans) should stay in the plugin's own SavedVariables and be read by the app via the manifest.
 

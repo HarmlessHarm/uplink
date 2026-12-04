@@ -4,6 +4,9 @@
 //!   accepted or rejected.
 //! - `GET /v1/plugins/{id}/inbound` returns the plugin's recent messages from everyone as
 //!   `{ etag, data: { messages: [...] } }`, with ETag / If-None-Match.
+//! - `GET /v1/plugins/{id}/status` returns what the relay holds for the plugin (counts, per kind,
+//!   newest message), without the messages. The same block is in the inbound answer as
+//!   `data.server`, so a test addon can show it in game.
 //! - `GET /health`.
 //!
 //! Storage is one JSON-lines file per plugin in the data folder. There is no sign-in yet: anyone
@@ -221,6 +224,56 @@ async fn push(State(app): State<Arc<App>>, Path(plugin): Path<String>, body: Byt
     Json(resp).into_response()
 }
 
+/// What the relay holds for a plugin. Kept free of the current time, so the inbound ETag stays
+/// valid while nothing changes.
+fn server_status(store: Option<&PluginStore>, served: usize) -> Value {
+    let Some(store) = store else {
+        return serde_json::json!({ "stored": 0, "served": 0, "kinds": {}, "senders": 0 });
+    };
+    let mut kinds: std::collections::BTreeMap<String, usize> = Default::default();
+    let mut senders: HashSet<&str> = HashSet::new();
+    for m in &store.messages {
+        *kinds.entry(m.envelope.kind.clone()).or_default() += 1;
+        if let Some(c) = m.envelope.char.as_deref() {
+            senders.insert(c);
+        }
+    }
+    let mut out = serde_json::json!({
+        "stored": store.messages.len(),
+        "served": served,
+        "maxKept": MAX_KEPT,
+        "maxServed": INBOUND_COUNT,
+        "maxAgeDays": INBOUND_MAX_AGE / 86400,
+        "kinds": kinds,
+        "senders": senders.len(),
+    });
+    if let (Some(first), Some(last)) = (store.messages.first(), store.messages.last()) {
+        out["oldestAt"] = first.received_at.into();
+        out["newestAt"] = last.received_at.into();
+        out["newestId"] = last.envelope.id.clone().into();
+    }
+    out
+}
+
+async fn status(State(app): State<Arc<App>>, Path(plugin): Path<String>) -> Response {
+    if !allowed(&app, &plugin) {
+        return (StatusCode::NOT_FOUND, "unknown plugin").into_response();
+    }
+    let plugins = app.plugins.lock().await;
+    let store = plugins.get(&plugin);
+    let cutoff = now() - INBOUND_MAX_AGE;
+    let served = store
+        .map(|s| {
+            s.messages
+                .iter()
+                .filter(|m| m.received_at >= cutoff)
+                .count()
+        })
+        .unwrap_or(0)
+        .min(INBOUND_COUNT);
+    Json(server_status(store, served)).into_response()
+}
+
 async fn inbound(
     State(app): State<Arc<App>>,
     Path(plugin): Path<String>,
@@ -243,8 +296,11 @@ async fn inbound(
             fresh.into_iter().skip(skip).collect()
         })
         .unwrap_or_default();
+    let store = plugins.get(&plugin);
+    let total = store.map(|s| s.messages.len()).unwrap_or(0);
     let etag = format!(
-        "\"{}-{}\"",
+        "\"{}-{}-{}\"",
+        total,
         recent.len(),
         recent
             .last()
@@ -258,7 +314,9 @@ async fn inbound(
     {
         return (StatusCode::NOT_MODIFIED, [(header::ETAG, etag)]).into_response();
     }
-    let body = serde_json::json!({ "etag": etag, "data": { "messages": recent } });
+    let server = server_status(store, recent.len());
+    let body =
+        serde_json::json!({ "etag": etag, "data": { "messages": recent, "server": server } });
     ([(header::ETAG, etag)], Json(body)).into_response()
 }
 
@@ -285,6 +343,7 @@ async fn main() -> anyhow::Result<()> {
         .route("/health", get(|| async { "ok" }))
         .route("/v1/plugins/{id}/messages", post(push))
         .route("/v1/plugins/{id}/inbound", get(inbound))
+        .route("/v1/plugins/{id}/status", get(status))
         .layer(DefaultBodyLimit::max(4 * 1024 * 1024))
         .with_state(app);
     let listener = tokio::net::TcpListener::bind(&bind).await?;

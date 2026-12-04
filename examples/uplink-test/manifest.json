@@ -3,14 +3,33 @@
   "id": "uplink-test",
   "name": "Uplink Test",
   "mode": "both",
-  "version": "0.1.0",
-  "author": { "name": "HarmlessHarm", "url": "https://github.com/HarmlessHarm/uplink" },
-  "addon": { "folder": "UplinkTest", "minVersion": "0.1.0" },
-  "sources": [{ "type": "outbox", "kinds": ["note", "gossip"] }],
+  "version": "0.2.0",
+  "author": {
+    "name": "HarmlessHarm",
+    "url": "https://github.com/HarmlessHarm/uplink"
+  },
+  "addon": {
+    "folder": "UplinkTest",
+    "minVersion": "0.2.0"
+  },
+  "sources": [
+    {
+      "type": "outbox",
+      "kinds": [
+        "note",
+        "trip",
+        "check",
+        "stress",
+        "gossip"
+      ]
+    }
+  ],
   "push": {
     "url": "http://127.0.0.1:8787/v1/plugins/uplink-test/messages",
     "method": "POST",
-    "batch": { "maxItems": 200 },
+    "batch": {
+      "maxItems": 200
+    },
     "auth": "none"
   },
   "pull": {
@@ -19,7 +38,11 @@
     "maxBytes": 262144
   },
   "permissions": {
-    "identity": [],
-    "network": ["127.0.0.1"]
+    "identity": [
+      "characters"
+    ],
+    "network": [
+      "127.0.0.1"
+    ]
   }
 }

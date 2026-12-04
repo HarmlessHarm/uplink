@@ -8,7 +8,7 @@ Uplink lets World of Warcraft: Forever addons talk to the outside world. A hub a
 
 - Design and scaffolding (2026-12-01). Docs, icons, tooling config. Folders have READMEs that describe what goes in them.
 - Phase 1 first version (2026-12-02): hub addon `addon/Uplink`, the app without a window (`crates/uplink-cli`, `uplink.exe`), `uplink-core`, `uplink-protocol`, a test relay (`server/ingest`, files, no sign-in) and manifest v1 schemas. Plan and results in [docs/two-way-pipe.md](docs/two-way-pipe.md). No Tauri window, no sign-in, no Postgres yet.
-- `addon/UplinkTest`: internal test addon for Phase 0, the gossip test (2026-12-02). Plan and results in [docs/gossip-test.md](docs/gossip-test.md).
+- `addon/UplinkTest`: internal test addon and dashboard for Uplink (`/ult`), see [docs/uplink-test.md](docs/uplink-test.md). Phase 0's gossip test (results in [docs/gossip-test.md](docs/gossip-test.md)) is on branch `claude/gossip-test`; in-game gossip belongs to the plugin (Cooldown Bazaar, on AceComm), not the hub (decided 2026-12-04).
 - `apps/web`: the landing page for addon developers (React + Vite, static). Copy lives in `apps/web/src/content.js`. It is aimed at addon developers only for now.
 - Sister project: Emporion (github.com/HarmlessHarm/emporion), same Rust/Tauri/npm conventions. Mirror it unless there is a reason not to.
 
@@ -33,6 +33,7 @@ npm run build:web      # static build in apps/web/dist
 pre-commit run --all-files
 npm run addon:deploy   # Windows: copy addon/Uplink and addon/UplinkTest into the WoW Forever AddOns folder
 npm test               # cargo test + luacheck on the addons
+npm run test:sim       # two simulated players: real addons (Lua 5.1 via lupa), app and relay
 npm run dev:relay      # test relay on 127.0.0.1:8787
 npm run dev:uplink     # the app (uplink.exe run) with examples/uplink-test as its plugins folder, fetching every 5 s
 npm run package:test   # tester zip in .dev-data/dist (app, manifest for the VPS relay, both addons)

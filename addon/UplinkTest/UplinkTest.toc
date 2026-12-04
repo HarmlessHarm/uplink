@@ -1,9 +1,9 @@
 ## Interface: 16001
 ## Title: Uplink Test
-## Notes: Internal test addon for Uplink (gossip test, later the round-trip test). Not for players.
+## Notes: Internal test addon and dashboard for Uplink: send, outbox, delivered, server, inbox. Not for players.
 ## Author: HarmlessHarm
-## Version: 0.1.0
-## OptionalDeps: Uplink
+## Version: 0.2.0
+## Dependencies: Uplink
 ## SavedVariables: UplinkTestDB
 
 UplinkTest.lua

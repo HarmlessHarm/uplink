@@ -20,6 +20,7 @@
     "dev:uplink": "cargo run -q -p uplink-cli -- run --plugins examples/uplink-test --pull-every 5",
     "package:test": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package-test.ps1",
     "test": "cargo test && npm run test:addon",
-    "test:addon": ".lua\\bin\\luacheck.bat addon"
+    "test:addon": ".lua\\bin\\luacheck.bat addon",
+    "test:sim": "cargo build -q -p uplink-cli -p uplink-ingest && python addon/tests/simulate.py"
   }
 }

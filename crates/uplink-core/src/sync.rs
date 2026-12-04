@@ -62,7 +62,35 @@ pub struct PluginInbound {
     #[serde(default)]
     pub etag: Option<String>,
     pub fetched_at: i64,
+    /// When the data last differed from the fetch before (the hub's "is this new?").
+    #[serde(default)]
+    pub changed_at: i64,
     pub data: Json,
+}
+
+/// What the app last did for a plugin, written into Inbound.lua so the game can show it.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PluginStatus {
+    /// Last time messages were sent, and what came of it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sent_at: Option<i64>,
+    #[serde(default)]
+    pub sent: usize,
+    #[serde(default)]
+    pub accepted: usize,
+    #[serde(default)]
+    pub rejected: usize,
+    /// Last successful fetch.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fetched_at: Option<i64>,
+    /// The last error, cleared by the next success of the same kind.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub send_error: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fetch_error: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub error_at: Option<i64>,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -72,6 +100,8 @@ pub struct State {
     pub delivered: BTreeMap<String, Delivered>,
     #[serde(default)]
     pub inbound: BTreeMap<String, PluginInbound>,
+    #[serde(default)]
+    pub status: BTreeMap<String, PluginStatus>,
     /// Ids seen in the outbox at the last read; acks are written for the delivered ones.
     #[serde(default)]
     pub outbox_ids: BTreeSet<String>,
@@ -239,12 +269,18 @@ impl Engine {
                 None => {
                     unknown.insert(env.plugin.clone());
                 }
-                Some(m) if !m.mode.sends() => {}
-                Some(m) if !kind_allowed(m, &env.kind) => {}
-                Some(_) => by_plugin
+                // Refused here, so the hub drops them and shows why instead of keeping them forever.
+                Some(m) if !m.mode.sends() => {
+                    self.refuse_locally(env, "this plugin's manifest does not send data")
+                }
+                Some(m) if !kind_allowed(m, &env.kind) => self.refuse_locally(
+                    env,
+                    &format!("kind {} is not in the manifest's sources", env.kind),
+                ),
+                Some(m) => by_plugin
                     .entry(env.plugin.clone())
                     .or_default()
-                    .push(env.clone()),
+                    .push(shared_fields(m, env)),
             }
         }
         for p in unknown {
@@ -297,6 +333,12 @@ impl Engine {
                             );
                         }
                         accepted += resp.accepted.len();
+                        let st = self.state.status.entry(plugin.clone()).or_default();
+                        st.sent_at = Some(at);
+                        st.sent = chunk.len();
+                        st.accepted = resp.accepted.len();
+                        st.rejected = resp.rejected.len();
+                        st.send_error = None;
                         self.say(&format!(
                             "{plugin}: sent {}, accepted {}, rejected {}",
                             chunk.len(),
@@ -306,6 +348,9 @@ impl Engine {
                     }
                     Err(e) => {
                         self.say(&format!("{plugin}: sending failed, will retry: {e:#}"));
+                        let st = self.state.status.entry(plugin.clone()).or_default();
+                        st.send_error = Some(short_error(&e));
+                        st.error_at = Some(now());
                         break;
                     }
                 }
@@ -317,6 +362,24 @@ impl Engine {
             .delivered
             .retain(|id, d| d.at >= cutoff || outbox.contains(id));
         accepted
+    }
+
+    fn refuse_locally(&mut self, env: &Envelope, reason: &str) {
+        if self.state.delivered.contains_key(&env.id) {
+            return;
+        }
+        self.say(&format!(
+            "{}: message {} not sent: {reason}",
+            env.plugin, env.id
+        ));
+        self.state.delivered.insert(
+            env.id.clone(),
+            Delivered {
+                plugin: env.plugin.clone(),
+                at: now(),
+                result: format!("rejected: {reason}"),
+            },
+        );
     }
 
     fn post(&self, url: &str, messages: &[Envelope]) -> Result<PushResponse> {
@@ -355,6 +418,7 @@ impl Engine {
                     if let Some(i) = self.state.inbound.get_mut(&m.id) {
                         i.fetched_at = now();
                     }
+                    self.fetched_ok(&m.id);
                     self.say(&format!("{}: inbound unchanged", m.id));
                 }
                 Ok(Some(inbound)) => {
@@ -364,6 +428,11 @@ impl Engine {
                         .get(&m.id)
                         .map(|i| i.data != inbound.data)
                         .unwrap_or(true);
+                    let t = now();
+                    let changed_at = match self.state.inbound.get(&m.id) {
+                        Some(i) if !differs => i.changed_at,
+                        _ => t,
+                    };
                     if differs {
                         changed += 1;
                     }
@@ -371,20 +440,33 @@ impl Engine {
                         m.id.clone(),
                         PluginInbound {
                             etag: inbound.etag,
-                            fetched_at: now(),
+                            fetched_at: t,
+                            changed_at,
                             data: inbound.data,
                         },
                     );
+                    self.fetched_ok(&m.id);
                     self.say(&format!(
                         "{}: inbound {}",
                         m.id,
                         if differs { "updated" } else { "unchanged" }
                     ));
                 }
-                Err(e) => self.say(&format!("{}: fetching inbound failed: {e:#}", m.id)),
+                Err(e) => {
+                    self.say(&format!("{}: fetching inbound failed: {e:#}", m.id));
+                    let st = self.state.status.entry(m.id.clone()).or_default();
+                    st.fetch_error = Some(short_error(&e));
+                    st.error_at = Some(now());
+                }
             }
         }
         changed
+    }
+
+    fn fetched_ok(&mut self, plugin: &str) {
+        let st = self.state.status.entry(plugin.to_string()).or_default();
+        st.fetched_at = Some(now());
+        st.fetch_error = None;
     }
 
     fn get(&self, url: &str, etag: Option<&str>, max: usize) -> Result<Option<Inbound>> {
@@ -439,28 +521,74 @@ impl Engine {
             .collect()
     }
 
+    /// Acked ids the server refused, with its reason (a subset of `acks`).
+    pub fn rejected(&self) -> Vec<(String, String)> {
+        self.state
+            .outbox_ids
+            .iter()
+            .filter_map(|id| {
+                let d = self.state.delivered.get(id)?;
+                let reason = d.result.strip_prefix("rejected: ")?;
+                Some((id.clone(), reason.to_string()))
+            })
+            .collect()
+    }
+
     /// The Inbound.lua body (everything but the timestamp line).
+    ///
+    /// `acks`: delivered ids (accepted or rejected) the hub can drop from its outbox.
+    /// `rejected`: the subset the server refused, id -> reason.
+    /// `app`: the app's version. `plugins[id]`: `fetchedAt`, `changedAt`, `etag`, `data` (for
+    /// receiving plugins) and `status` (what the app last did for it).
     pub fn render_inbound_body(&self) -> String {
         let mut s = String::new();
-        s.push_str("\t[\"acks\"] = {");
+        s.push_str("\t[\"app\"] = {[\"version\"] = ");
+        write_string(&mut s, env!("CARGO_PKG_VERSION"));
+        s.push_str("},\n\t[\"acks\"] = {");
         for (i, id) in self.acks().iter().enumerate() {
             if i > 0 {
                 s.push_str(", ");
             }
             write_string(&mut s, id);
         }
+        s.push_str("},\n\t[\"rejected\"] = {");
+        for (i, (id, reason)) in self.rejected().iter().enumerate() {
+            if i > 0 {
+                s.push_str(", ");
+            }
+            s.push('[');
+            write_string(&mut s, id);
+            s.push_str("] = ");
+            write_string(&mut s, reason);
+        }
         s.push_str("},\n\t[\"plugins\"] = {\n");
-        for (id, inbound) in &self.state.inbound {
+        let ids: BTreeSet<&String> = self
+            .state
+            .inbound
+            .keys()
+            .chain(self.state.status.keys())
+            .filter(|id| self.manifest(id).is_some())
+            .collect();
+        for id in ids {
             s.push_str("\t\t[");
             write_string(&mut s, id);
-            s.push_str("] = {[\"fetchedAt\"] = ");
-            s.push_str(&inbound.fetched_at.to_string());
-            if let Some(etag) = &inbound.etag {
-                s.push_str(", [\"etag\"] = ");
-                write_string(&mut s, etag);
+            s.push_str("] = {");
+            let mut fields: Vec<String> = Vec::new();
+            if let Some(inbound) = self.state.inbound.get(id) {
+                fields.push(format!("[\"fetchedAt\"] = {}", inbound.fetched_at));
+                fields.push(format!("[\"changedAt\"] = {}", inbound.changed_at));
+                if let Some(etag) = &inbound.etag {
+                    let mut e = String::new();
+                    write_string(&mut e, etag);
+                    fields.push(format!("[\"etag\"] = {e}"));
+                }
+                fields.push(format!("[\"data\"] = {}", json_to_lua(&inbound.data)));
             }
-            s.push_str(", [\"data\"] = ");
-            s.push_str(&json_to_lua(&inbound.data));
+            if let Some(st) = self.state.status.get(id) {
+                let json = serde_json::to_value(st).unwrap_or(Json::Null);
+                fields.push(format!("[\"status\"] = {}", json_to_lua(&json)));
+            }
+            s.push_str(&fields.join(", "));
             s.push_str("},\n");
         }
         s.push_str("\t},\n");
@@ -506,6 +634,32 @@ impl Engine {
         ));
         Ok(true)
     }
+}
+
+/// The envelope as it leaves the PC: the character GUID and name only go to plugins whose
+/// manifest asks for `characters` in `permissions.identity` (privacy by default).
+fn shared_fields(m: &Manifest, env: &Envelope) -> Envelope {
+    let mut out = env.clone();
+    if !m.permissions.identity.iter().any(|i| i == "characters") {
+        out.char = None;
+        out.name = None;
+    }
+    out
+}
+
+/// One line, short enough for the game's chat frame.
+fn short_error(e: &anyhow::Error) -> String {
+    let text = format!("{e:#}");
+    let mut line = text.lines().next().unwrap_or("").to_string();
+    if line.len() > 160 {
+        let mut cut = 157;
+        while !line.is_char_boundary(cut) {
+            cut -= 1;
+        }
+        line.truncate(cut);
+        line.push_str("...");
+    }
+    line
 }
 
 fn kind_allowed(m: &Manifest, kind: &str) -> bool {

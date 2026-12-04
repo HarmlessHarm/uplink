@@ -1,5 +1,7 @@
 # Phase 0: the gossip test
 
+*2026-12-04: the gossip test code was removed from UplinkTest, which now only tests Uplink ([uplink-test.md](uplink-test.md)). It is kept on branch `claude/gossip-test`. In-game gossip is Cooldown Bazaar's job (on AceComm); the party/raid route and the cooldown scan are tested there.*
+
 *Status 2026-12-02: first solo run done (one player, client 1.60.1 build 71139). Still to do: the run with a second player, which is what proves delivery between players, and the cooldown scan.*
 
 Roadmap Phase 0 asks three questions before anything is built on in-game messages:
