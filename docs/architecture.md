@@ -6,7 +6,7 @@
 
 | Topic | Recommendation |
 |---|---|
-| Login | **Battle.net as the primary login, Discord as the second option.** Both go through our own auth server, never directly from the desktop app. |
+| Login | **Discord first; Battle.net is a future addition** (decided 2026-12-02) that adds WoW-verified accounts. Both go through our own auth server, never directly from the desktop app. |
 | Proving WoW Forever characters | **Yes, but unofficially.** `/profile/user/wow?namespace=profile-forever-{region}` with a user token (`wow.profile`) lists the account's Forever characters. Undocumented, no Blizzard statement, character endpoints are flaky. Treat it as a bonus that can break, not as the foundation. |
 | Auth server | **Better Auth (self-run, small Node service) on Postgres, hosted on Neon.** Supabase is the fallback if we don't want to run a Node process. |
 | Tokens for third parties | **Our auth server is an OAuth 2.1 / OIDC provider.** Plugins' backends verify short-lived JWTs against our JWKS (`iss`, `aud`, `exp`, `sub`). |
@@ -197,8 +197,8 @@ On the receiving side:
 ### 8.1 Desktop sign-in
 
 1. App opens the system browser at our `/oauth2/authorize` with PKCE (S256), `state`, and `redirect_uri=http://127.0.0.1:{random}/callback`. The app is a registered **public client** (no secret), loopback port may vary (RFC 8252).
-2. User picks **Sign in with Battle.net** or **Sign in with Discord** on our hosted page. Our server runs the upstream OAuth flow with its client secret.
-3. Battle.net path: server stores the Battle.net account id + BattleTag, then (if allowed) calls `/profile/user/wow` for each region in `profile-forever-{region}` and stores the character list with `verified_at`. Upstream tokens stay on the server, encrypted, and are used only to refresh the character list on demand.
+2. User picks **Sign in with Discord** (later also **Sign in with Battle.net**) on our hosted page. Our server runs the upstream OAuth flow with its client secret.
+3. Battle.net path (future addition): server stores the Battle.net account id + BattleTag, then (if allowed) calls `/profile/user/wow` for each region in `profile-forever-{region}` and stores the character list with `verified_at`. Upstream tokens stay on the server, encrypted, and are used only to refresh the character list on demand.
 4. Callback returns the code to the loopback listener; the app exchanges it for an access token + refresh token.
 5. Users can link both providers to one account from a settings page.
 
