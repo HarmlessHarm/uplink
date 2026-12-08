@@ -105,6 +105,10 @@ pub struct State {
     /// Ids seen in the outbox at the last read; acks are written for the delivered ones.
     #[serde(default)]
     pub outbox_ids: BTreeSet<String>,
+    /// Per plugin: record ids seen in its own SavedVariables at the last read (`records`
+    /// sources). Delivered ones are acked to the plugin when its source has `ack`.
+    #[serde(default)]
+    pub record_ids: BTreeMap<String, BTreeSet<String>>,
     /// Hash of the last Inbound.lua body written (without its timestamp).
     #[serde(default)]
     pub written_hash: Option<u64>,
@@ -212,6 +216,128 @@ impl Engine {
         wow::saved_variables_files(&self.wow, "Uplink.lua")
     }
 
+    /// Every file the app reads: the hub's SavedVariables plus each plugin's own file for
+    /// `savedVariables` sources with `records`.
+    pub fn watched_files(&self) -> Vec<PathBuf> {
+        let mut out = self.hub_files();
+        for (_, file, _) in self.record_sources() {
+            out.extend(wow::saved_variables_files(&self.wow, &file));
+        }
+        out.sort();
+        out.dedup();
+        out
+    }
+
+    /// (plugin, file, source) for every sending plugin's `savedVariables` source with records.
+    fn record_sources(&self) -> Vec<(String, String, Source)> {
+        let mut out = Vec::new();
+        for m in self.plugins.iter().filter(|m| m.mode.sends()) {
+            for src in &m.sources {
+                if let Source::SavedVariables {
+                    file,
+                    records: Some(_),
+                    ..
+                } = src
+                {
+                    out.push((m.id.clone(), file.clone(), src.clone()));
+                }
+            }
+        }
+        out
+    }
+
+    /// Records from plugins' own SavedVariables, one envelope each. Also remembers which ids
+    /// are there, per plugin.
+    pub fn read_records(&mut self) -> Vec<Envelope> {
+        let mut out = Vec::new();
+        let mut seen: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+        for (plugin, file, src) in self.record_sources() {
+            let Source::SavedVariables {
+                key,
+                records: Some(records),
+                record_id: Some(id_field),
+                record_ts,
+                kind,
+                ..
+            } = src
+            else {
+                continue;
+            };
+            let Some(path) = Source::record_path(&records) else {
+                continue;
+            };
+            seen.entry(plugin.clone()).or_default();
+            for path_file in wow::saved_variables_files(&self.wow, &file) {
+                let globals = match std::fs::read(&path_file)
+                    .map_err(anyhow::Error::from)
+                    .and_then(|b| parse_saved_variables(&b).map_err(|e| anyhow!("{e}")))
+                {
+                    Ok(g) => g,
+                    Err(e) => {
+                        self.say(&format!("{}: {e:#}", path_file.display()));
+                        continue;
+                    }
+                };
+                let mut node = globals.get(&key);
+                for part in &path {
+                    node = node.and_then(|n| n.get(part));
+                }
+                let Some(list) = node.and_then(|n| n.as_table()) else {
+                    continue;
+                };
+                let mut bad = 0;
+                for rec in list.as_list() {
+                    let data = lua_to_json(rec);
+                    let id = match data.get(&id_field) {
+                        Some(Json::String(s)) => s.clone(),
+                        Some(Json::Number(n)) => n.to_string(),
+                        _ => String::new(),
+                    };
+                    if id.is_empty()
+                        || id.len() > 64
+                        || !id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
+                    {
+                        bad += 1;
+                        continue;
+                    }
+                    let ts = record_ts
+                        .as_deref()
+                        .and_then(|f| data.get(f))
+                        .and_then(Json::as_f64)
+                        .map(|t| t as i64)
+                        .unwrap_or_else(now);
+                    seen.entry(plugin.clone()).or_default().insert(id.clone());
+                    out.push(Envelope {
+                        id,
+                        plugin: plugin.clone(),
+                        v: 1,
+                        schema: 1,
+                        ts,
+                        kind: kind.clone().unwrap_or_else(|| "record".into()),
+                        char: None,
+                        name: None,
+                        data,
+                    });
+                }
+                if bad > 0 {
+                    self.say(&format!(
+                        "{plugin}: {bad} record(s) in {} have no usable {id_field}, skipped",
+                        path_file.display()
+                    ));
+                }
+            }
+        }
+        self.state.record_ids = seen;
+        out
+    }
+
+    /// Everything waiting to be sent: the hub's outbox plus plugins' own records.
+    pub fn read_all(&mut self) -> Vec<Envelope> {
+        let mut out = self.read_outbox();
+        out.extend(self.read_records());
+        out
+    }
+
     /// Every envelope in every account's outbox. Also remembers which ids are there.
     pub fn read_outbox(&mut self) -> Vec<Envelope> {
         let mut out = Vec::new();
@@ -304,7 +430,9 @@ impl Engine {
                 .and_then(|b| b.max_items)
                 .unwrap_or(DEFAULT_BATCH)
                 .max(1);
-            for chunk in list.chunks(size) {
+            let max_bytes = push.batch.as_ref().and_then(|b| b.max_bytes);
+            for chunk in batches(&list, size, max_bytes) {
+                let chunk = chunk.as_slice();
                 match self.post(&push.url, chunk) {
                     Ok(resp) => {
                         let at = now();
@@ -358,9 +486,12 @@ impl Engine {
         }
         let cutoff = now() - KEEP_DELIVERED_SECS;
         let outbox = &self.state.outbox_ids;
-        self.state
-            .delivered
-            .retain(|id, d| d.at >= cutoff || outbox.contains(id));
+        let records = &self.state.record_ids;
+        self.state.delivered.retain(|id, d| {
+            d.at >= cutoff
+                || outbox.contains(id)
+                || records.get(&d.plugin).is_some_and(|r| r.contains(id))
+        });
         accepted
     }
 
@@ -521,6 +652,36 @@ impl Engine {
             .collect()
     }
 
+    /// Record ids to ack to a plugin (its own SavedVariables): delivered ids still in its file,
+    /// for plugins whose `records` source has `ack`.
+    pub fn plugin_acks(&self, plugin: &str) -> Vec<String> {
+        let wants = self.manifest(plugin).is_some_and(|m| {
+            m.sources.iter().any(|s| {
+                matches!(
+                    s,
+                    Source::SavedVariables {
+                        ack: true,
+                        records: Some(_),
+                        ..
+                    }
+                )
+            })
+        });
+        if !wants {
+            return Vec::new();
+        }
+        self.state
+            .record_ids
+            .get(plugin)
+            .map(|ids| {
+                ids.iter()
+                    .filter(|id| self.state.delivered.contains_key(*id))
+                    .cloned()
+                    .collect()
+            })
+            .unwrap_or_default()
+    }
+
     /// Acked ids the server refused, with its reason (a subset of `acks`).
     pub fn rejected(&self) -> Vec<(String, String)> {
         self.state
@@ -567,6 +728,7 @@ impl Engine {
             .inbound
             .keys()
             .chain(self.state.status.keys())
+            .chain(self.state.record_ids.keys())
             .filter(|id| self.manifest(id).is_some())
             .collect();
         for id in ids {
@@ -587,6 +749,10 @@ impl Engine {
             if let Some(st) = self.state.status.get(id) {
                 let json = serde_json::to_value(st).unwrap_or(Json::Null);
                 fields.push(format!("[\"status\"] = {}", json_to_lua(&json)));
+            }
+            let acks = self.plugin_acks(id);
+            if !acks.is_empty() {
+                fields.push(format!("[\"acks\"] = {}", json_to_lua(&Json::from(acks))));
             }
             s.push_str(&fields.join(", "));
             s.push_str("},\n");
@@ -671,11 +837,42 @@ fn kind_allowed(m: &Manifest, kind: &str) -> bool {
             _ => None,
         })
         .collect();
-    // No sources listed: the whole outbox. Otherwise an outbox source must allow the kind.
+    let records = m.sources.iter().any(|s| match s {
+        Source::SavedVariables {
+            records: Some(_),
+            kind: k,
+            ..
+        } => k.as_deref().unwrap_or("record") == kind,
+        _ => false,
+    });
+    // No sources listed: the whole outbox. Otherwise a source must allow the kind.
     m.sources.is_empty()
+        || records
         || outbox
             .iter()
             .any(|k| k.is_empty() || k.iter().any(|x| x == kind))
+}
+
+/// Splits into batches of at most `max_items` envelopes and, when set, about `max_bytes` of
+/// JSON. An envelope bigger than `max_bytes` on its own still goes, alone.
+fn batches(list: &[Envelope], max_items: usize, max_bytes: Option<usize>) -> Vec<Vec<Envelope>> {
+    let mut out: Vec<Vec<Envelope>> = Vec::new();
+    let mut cur: Vec<Envelope> = Vec::new();
+    let mut bytes = 0usize;
+    for env in list {
+        let size = serde_json::to_vec(env).map(|v| v.len()).unwrap_or(0);
+        let over_bytes = max_bytes.is_some_and(|m| !cur.is_empty() && bytes + size > m);
+        if cur.len() >= max_items || over_bytes {
+            out.push(std::mem::take(&mut cur));
+            bytes = 0;
+        }
+        bytes += size;
+        cur.push(env.clone());
+    }
+    if !cur.is_empty() {
+        out.push(cur);
+    }
+    out
 }
 
 /// FNV-1a, for change detection and idempotency keys (not security).

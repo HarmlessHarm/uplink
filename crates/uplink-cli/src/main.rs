@@ -169,7 +169,7 @@ fn engine(o: &Opts) -> Result<Engine> {
 }
 
 fn sync_once(e: &mut Engine) -> Result<()> {
-    let envelopes = e.read_outbox();
+    let envelopes = e.read_all();
     e.push(&envelopes);
     e.pull();
     write(e);
@@ -190,7 +190,7 @@ fn write(e: &mut Engine) {
 type Snapshot = Vec<(PathBuf, Option<(SystemTime, u64)>)>;
 
 fn snapshot(e: &Engine) -> Snapshot {
-    e.hub_files()
+    e.watched_files()
         .into_iter()
         .map(|p| {
             let st = std::fs::metadata(&p)
@@ -224,7 +224,7 @@ fn run(e: &mut Engine, pull_every: Duration) -> Result<()> {
         let snap = snapshot(e);
         if snap == prev && snap != done {
             log("SavedVariables changed");
-            let envelopes = e.read_outbox();
+            let envelopes = e.read_all();
             if e.push(&envelopes) == 0 {
                 log("nothing new to send");
             }
@@ -258,7 +258,7 @@ fn run(e: &mut Engine, pull_every: Duration) -> Result<()> {
 }
 
 fn status(e: &mut Engine) -> Result<()> {
-    let envelopes = e.read_outbox();
+    let envelopes = e.read_all();
     let waiting = envelopes
         .iter()
         .filter(|m| !e.state.delivered.contains_key(&m.id))
@@ -307,7 +307,7 @@ fn real_main(args: &[String]) -> Result<()> {
         "status" => status(&mut engine(&o)?),
         "inbound" => {
             let mut e = engine(&o)?;
-            e.read_outbox();
+            e.read_all();
             print!("{}", e.render_inbound(now()));
             Ok(())
         }

@@ -123,9 +123,51 @@ pub enum Source {
         #[serde(default)]
         kinds: Vec<String>,
     },
-    /// A key in the plugin's own SavedVariables file (passthrough). Not delivered yet in v0.1.
+    /// The plugin's own SavedVariables file. With `records` and `recordId`, each record in that
+    /// list becomes one envelope (id = the record's id field, data = the record), sent once, and
+    /// with `ack` the delivered ids are written to `UplinkInbound.plugins[<id>].acks` so the
+    /// addon can drop them. Without `records` this source is not delivered yet.
     #[serde(rename_all = "camelCase")]
-    SavedVariables { file: String, key: String },
+    SavedVariables {
+        file: String,
+        key: String,
+        /// Path to the list inside `key`, e.g. `$.scans[*]` (dots and a final `[*]` only).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        records: Option<String>,
+        /// Field in each record that holds its unique id.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        record_id: Option<String>,
+        /// Field in each record with its time (epoch seconds), used as the envelope's `ts`.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        record_ts: Option<String>,
+        /// The envelope `kind` for these records (default `record`).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        kind: Option<String>,
+        /// Write delivered record ids back for the addon (Inbound.lua).
+        #[serde(default)]
+        ack: bool,
+    },
+}
+
+impl Source {
+    /// The path segments of `records` (`$.scans[*]` -> `["scans"]`), or None when it is not a
+    /// supported path.
+    pub fn record_path(records: &str) -> Option<Vec<String>> {
+        let p = records.trim();
+        let p = p
+            .strip_prefix("$.")
+            .or_else(|| p.strip_prefix('$'))
+            .unwrap_or(p);
+        let p = p.strip_suffix("[*]")?;
+        let parts: Vec<String> = p.split('.').map(str::to_string).collect();
+        if parts
+            .iter()
+            .any(|s| s.is_empty() || s.contains(['[', ']', '*']))
+        {
+            return None;
+        }
+        Some(parts)
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -202,6 +244,38 @@ pub fn manifest_problems(m: &Manifest) -> Vec<String> {
     if m.mode.receives() && m.pull.is_none() {
         out.push("mode receives data but there is no pull".into());
     }
+    for src in &m.sources {
+        if let Source::SavedVariables {
+            records,
+            record_id,
+            kind,
+            ..
+        } = src
+        {
+            if let Some(r) = records {
+                if Source::record_path(r).is_none() {
+                    out.push(format!(
+                        "sources: records \"{r}\" must look like $.list[*] or $.a.b[*]"
+                    ));
+                }
+                if record_id.as_deref().is_none_or(str::is_empty) {
+                    out.push("sources: records needs recordId".into());
+                }
+            }
+            if let Some(k) = kind {
+                if k.is_empty()
+                    || k.len() > 32
+                    || !k
+                        .bytes()
+                        .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+                {
+                    out.push(format!(
+                        "sources: kind \"{k}\" must be 1-32 letters, digits, _ or -"
+                    ));
+                }
+            }
+        }
+    }
     let urls = m
         .push
         .iter()
@@ -268,6 +342,35 @@ mod tests {
         assert!(host_of("http://api.example/v1").is_err());
         assert!(host_of("ftp://api.example").is_err());
         assert!(host_of("https://user@api.example").is_err());
+    }
+
+    #[test]
+    fn record_paths() {
+        assert_eq!(
+            Source::record_path("$.scans[*]"),
+            Some(vec!["scans".to_string()])
+        );
+        assert_eq!(
+            Source::record_path("a.b[*]"),
+            Some(vec!["a".into(), "b".into()])
+        );
+        assert_eq!(Source::record_path("$.scans"), None);
+        assert_eq!(Source::record_path("$.a[*].b[*]"), None);
+    }
+
+    #[test]
+    fn manifest_checks_records() {
+        let m: Manifest = serde_json::from_value(serde_json::json!({
+            "id": "ah-addon", "name": "AH", "mode": "out", "version": "1.0.0",
+            "sources": [{ "type": "savedVariables", "file": "AHAddon.lua", "key": "AHAddonDB", "records": "$.scans[*]" }],
+            "push": { "url": "https://api.ah-addon.example/v1/in", "auth": "none" },
+            "permissions": { "network": ["api.ah-addon.example"] }
+        }))
+        .unwrap();
+        assert_eq!(
+            manifest_problems(&m),
+            vec!["sources: records needs recordId".to_string()]
+        );
     }
 
     #[test]
