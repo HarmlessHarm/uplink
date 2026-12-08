@@ -50,8 +50,14 @@
               "file": { "type": "string" },
               "key": { "type": "string" },
               "select": { "type": "array", "items": { "type": "string" } },
-              "since": { "type": "string" }
+              "since": { "type": "string" },
+              "records": { "type": "string", "description": "Path to a list in key, like $.scans[*]: each record becomes one envelope, sent once." },
+              "recordId": { "type": "string", "description": "Field in each record with its unique id (the envelope id). Required with records." },
+              "recordTs": { "type": "string", "description": "Field in each record with its time in epoch seconds (the envelope ts)." },
+              "kind": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,32}$", "description": "Envelope kind for the records (default record)." },
+              "ack": { "type": "boolean", "description": "Write delivered record ids to UplinkInbound.plugins[id].acks so the addon can drop them." }
             },
+            "dependentRequired": { "records": ["recordId"] },
             "additionalProperties": false
           }
         ]

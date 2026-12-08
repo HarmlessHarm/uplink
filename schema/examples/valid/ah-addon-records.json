@@ -1,0 +1,26 @@
+{
+  "$schema": "https://uplink.harmless.tools/schema/manifest-v1.json",
+  "id": "ah-addon",
+  "name": "AH Addon",
+  "mode": "out",
+  "version": "2.0.0",
+  "addon": { "folder": "AHAddon", "minVersion": "2.0.0" },
+  "sources": [
+    {
+      "type": "savedVariables",
+      "file": "AHAddon.lua",
+      "key": "AHAddonDB",
+      "records": "$.scans[*]",
+      "recordId": "id",
+      "recordTs": "t1",
+      "kind": "scan",
+      "ack": true
+    }
+  ],
+  "push": {
+    "url": "https://api.ah-addon.example/v1/uplink/messages",
+    "batch": { "maxItems": 4, "maxBytes": 2097152 },
+    "auth": "none"
+  },
+  "permissions": { "network": ["api.ah-addon.example"] }
+}
