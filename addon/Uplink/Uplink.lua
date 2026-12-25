@@ -466,7 +466,8 @@ SlashCmdList.UPLINK = function()
 	Print(("hub %s (API %d)"):format(tostring(hub.version or "?"), hub.API))
 	local app = hub.AppStatus()
 	if not app.seen then
-		Print("app: never seen. Start uplink.exe, wait for \"wrote Inbound.lua\", then /reload")
+		Print("app: never seen. Addon data waits here until the Uplink app runs: uplink.harmless.tools")
+		Print("if the app is running, wait a moment and then /reload")
 	else
 		Print(
 			("app %s: last wrote Inbound.lua %s%s; %d message(s) confirmed at this load"):format(
