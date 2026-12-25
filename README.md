@@ -12,7 +12,7 @@ Built for **World of Warcraft: Forever**, Blizzard's official Classic+.
 
 **Website: [uplink.harmless.tools](https://uplink.harmless.tools)** · **Community: [Discord](https://discord.gg/pNGTDyM8Q)**
 
-> Status: **design and scaffolding.** Nothing is built yet. This repository holds the architecture, the planned layout and the developer tooling. See [docs/architecture.md](docs/architecture.md).
+> Status: **early prototype.** The hub addon, a first version of the app and a test server work together and have been tried in game by two players. There is no public download of the app yet. Sign-in, the hosted service and the plugin directory are still plans. See [docs/roadmap.md](docs/roadmap.md).
 
 ## How it works
 

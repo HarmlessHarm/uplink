@@ -32,6 +32,7 @@ npm run dev:web        # landing page on :5174
 npm run build:web      # static build in apps/web/dist
 pre-commit run --all-files
 npm run addon:deploy   # Windows: copy addon/Uplink and addon/UplinkTest into the WoW Forever AddOns folder
+npm run addon:zip      # release zip of addon/Uplink for CurseForge, in .dev-data/dist
 npm test               # cargo test + luacheck on the addons
 npm run test:sim       # two simulated players: real addons (Lua 5.1 via lupa), app and relay
 npm run dev:relay      # test relay on 127.0.0.1:8787
