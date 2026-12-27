@@ -41,3 +41,9 @@ npm run package:test   # tester zip in .dev-data/dist (app, manifest for the VPS
 ```
 
 The other planned root commands are in [docs/development.md](docs/development.md#root-commands-planned).
+
+## Releasing the hub addon on CurseForge
+
+Upload by hand: raise `## Version` in `addon/Uplink/Uplink.toc`, add it to `addon/Uplink/CHANGELOG.md`, run `npm run addon:zip` and upload the zip as **Alpha**.
+
+**Don't add CurseForge's packaging webhook to this repo.** It reacts to every tag, so an app release (`app-v*`) would also publish the addon to players, as a full Release. Automatic uploads belong in the planned `addon-release.yml`, which only runs on `addon-v*` tags ([docs/development.md](docs/development.md)). The single-addon repos (Pecking Order, Cooldown Bazaar, Harmless Quest Rep Rewards) do use the webhook.
